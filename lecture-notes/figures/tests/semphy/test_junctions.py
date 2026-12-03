@@ -38,6 +38,21 @@ def test_poisson_boltzmann_matches_bulk_potential_difference() -> None:
     drop = result["potential_v"][-1] - result["potential_v"][0]
     assert drop == pytest.approx(expected, rel=1e-8)
     assert result["maximum_residual"] < 1e-8
+    assert result["relative_charge_imbalance"] < 1e-4
+    assert result["relative_gauss_law_error"] < 1e-5
+
+
+def test_applied_bias_changes_depletion_width_and_preserves_partition() -> None:
+    """Forward and reverse bias change width while preserving charge neutrality."""
+    parameters = (5e22, 1e22, 1e16, 300.0, 11.7 * EPSILON_0)
+    forward = abrupt_depletion_profile(*parameters, applied_voltage_v=0.35)
+    equilibrium = abrupt_depletion_profile(*parameters)
+    reverse = abrupt_depletion_profile(*parameters, applied_voltage_v=-1.0)
+    assert forward["width_m"] < equilibrium["width_m"] < reverse["width_m"]
+    for result in (forward, equilibrium, reverse):
+        assert 5e22 * result["p_width_m"] == pytest.approx(
+            1e22 * result["n_width_m"], rel=1e-14
+        )
 
 
 def test_capacitance_decreases_and_cv_recovers_doping() -> None:

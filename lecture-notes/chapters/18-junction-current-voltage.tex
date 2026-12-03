@@ -86,10 +86,16 @@ result follows when $\ell\gg L_p$.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-injection.pdf}
- \caption{Original forward- and reverse-bias band diagrams, injected
- minority-carrier distributions, stored charge, and conversion between electron
- and hole current components.  These panels cover the subjects of Figs.~14--15
- in Sze--Lee Chapter~3 \cite[Sec.~3.4.1]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated Si band barriers, minority injection, and electron--hole
+ current conversion for $T=300\,\mathrm K$,
+ $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$,
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$, $n_i=10^{10}\,\mathrm{cm^{-3}}$,
+ $\mu_n=1350$ and $\mu_p=480\,\mathrm{cm^2\,V^{-1}\,s^{-1}}$, and
+ $\tau_n=\tau_p=1\,\mu\mathrm{s}$.  Band profiles use $V=+0.35$ and
+ $-1.0\,\mathrm V$; injection and current conversion solve the long-base
+ diffusion equations at $V=+0.35\,\mathrm V$; the plotted components satisfy
+ $J_n+J_p=J$ throughout the neutral region.  See Sze--Lee Chapter~3,
+ Sec.~3.4.1 \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-injection}
 \end{figure}
 \figurenotebooktext{figures/18_junction-current-voltage/fig_18_01.ipynb}
@@ -141,10 +147,19 @@ straight line.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-diode-characteristics.pdf}
- \caption{Original Cartesian and semilog ideal-diode plots, ideality and
- series-resistance regimes for Si and GaAs, and the temperature shift of a Si
- forward characteristic.  The panels cover the subjects of Figs.~16--17 in
- Sze--Lee Chapter~3 \cite[Secs.~3.4.1--3.4.2]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated diode characteristics for
+ $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$ and
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$.  At $300\,\mathrm K$, the Si model uses
+ $n_i=10^{10}\,\mathrm{cm^{-3}}$, $\mu_n=1350$, $\mu_p=480\,
+ \mathrm{cm^2\,V^{-1}\,s^{-1}}$, $\tau=1\,\mu\mathrm{s}$, and
+ $R_sA=0.20\,\Omega\,\mathrm{cm^2}$; the GaAs comparison uses
+ $n_i=2\times10^6\,\mathrm{cm^{-3}}$, $\mu_n=8500$, $\mu_p=400\,
+ \mathrm{cm^2\,V^{-1}\,s^{-1}}$, $\tau=1\,\mathrm{ns}$, and
+ $R_sA=0.40\,\Omega\,\mathrm{cm^2}$.  The temperature panel uses the Si
+ Varshni gap and $N_C,N_V\propto T^{3/2}$.  The curves satisfy $J(0)=0$,
+ approach $-J_s$ in reverse bias, and solve the implicit series-resistance
+ equation to the scalar root tolerance.  See Sze--Lee Chapter~3,
+ Secs.~3.4.1--3.4.2 \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-diode-characteristics}
 \end{figure}
 \figurenotebooktext{figures/18_junction-current-voltage/fig_18_01.ipynb}
@@ -152,11 +167,16 @@ straight line.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.94\textwidth]{figures/junction-atlas-temperature-characteristics.pdf}
- \caption{Original forward- and reverse-bias silicon characteristics versus
- temperature.  Reverse current changes from depletion-generation behavior to a
- diffusion-dominated saturation tendency as intrinsic concentration rises.
- These panels cover the physical subject of Fig.~18 in Sze--Lee Chapter~3
- \cite[Sec.~3.4.3]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated Si forward diffusion current and reverse
+ SRH-generation-plus-diffusion current from $250$ to $450\,\mathrm K$ for
+ $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$,
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$, $\varepsilon_s=11.7\varepsilon_0$,
+ diffusion lifetime $1\,\mu\mathrm{s}$, and generation lifetime
+ $2\,\mu\mathrm{s}$.  The calculation uses the Si Varshni gap,
+ $N_C,N_V\propto T^{3/2}$, and $\mu_n,\mu_p\propto T^{-2.2}$; both current
+ contributions remain nonnegative in magnitude and the depletion width grows
+ monotonically with reverse bias.  See Sze--Lee Chapter~3, Sec.~3.4.3
+ \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-temperature-characteristics}
 \end{figure}
 \figurenotebooktext{figures/18_junction-current-voltage/fig_18_01.ipynb}
@@ -178,9 +198,13 @@ more sensitive to grid resolution.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-current-voltage.pdf}
- \caption{Diffusion and depletion-recombination ideality regimes, analytic and
- finite-difference minority profiles, and edge current extracted from the
- numerical gradient.\figurenotebookmark}
+ \caption{Diffusion and depletion-recombination ideality regimes at
+ $T=300\,\mathrm K$ with $J_{s}=10^{-8}\,\mathrm{A\,m^{-2}}$ and
+ $J_{02}=2\times10^{-5}\,\mathrm{A\,m^{-2}}$, followed by analytic and
+ finite-difference minority profiles for a $120\,\mu\mathrm{m}$ base with
+ $D=10^{-3}\,\mathrm{m^2\,s^{-1}}$ and $\tau=2\,\mu\mathrm{s}$, and the
+ edge current extracted from the numerical gradient.  See Sze--Lee Chapter~3,
+ Sec.~3.4 \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-current-voltage}
 \end{figure}
 \figurenotebooktext{figures/18_junction-current-voltage/fig_18_01.ipynb}

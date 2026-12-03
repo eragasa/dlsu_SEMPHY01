@@ -60,10 +60,15 @@ For the ideal one-carrier diode, $C_d=\tau_pg_d$.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.88\textwidth]{figures/junction-atlas-small-signal.pdf}
- \caption{Original small-signal equivalent circuit containing differential
- conductance, depletion capacitance, and diffusion capacitance.  This is the
- physical circuit represented by Fig.~19 in Sze--Lee Chapter~3
- \cite[Sec.~3.5.2]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated per-area small-signal elements for the Si diode at
+ $T=300\,\mathrm K$, $V=0.60\,\mathrm V$,
+ $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$,
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$, $n_i=10^{10}\,\mathrm{cm^{-3}}$,
+ $\mu_n=1350$ and $\mu_p=480\,\mathrm{cm^2\,V^{-1}\,s^{-1}}$, and
+ $\tau=1\,\mu\mathrm{s}$.  Values follow from
+ $g_d=(J+J_s)/V_T$, $C_j/A=\varepsilon_s/W$, and $C_d/A=\tau g_d$; the drawing is
+ the equivalent-circuit topology.  See Sze--Lee Chapter~3, Sec.~3.5.2
+ \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-small-signal}
 \end{figure}
 \figurenotebooktext{figures/19_charge-storage-switching/fig_19_01.ipynb}
@@ -90,10 +95,13 @@ insufficient to determine every waveform.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-switching.pdf}
- \caption{Original switching circuit, reverse-recovery current waveform, and
- charge-control trend with forward-to-reverse current ratio.  The panels cover
- the physical content of Figs.~20--21 in Sze--Lee Chapter~3
- \cite[Sec.~3.5.3]{szeLee2012}.\figurenotebookmark}
+ \caption{Representative switching topology and calculated one-lifetime
+ charge-control recovery for $J_F=100\,\mathrm{A\,m^{-2}}$,
+ $J_R=200\,\mathrm{A\,m^{-2}}$, and $\tau=2\,\mu\mathrm{s}$.  The stored
+ charge obeys $\dot Q_s=-Q_s/\tau-J_R$ after reversal, giving
+ $t_s=\tau\ln(1+J_F/J_R)=0.811\,\mu\mathrm{s}$; the final panel evaluates
+ this expression over current ratio.  See Sze--Lee Chapter~3, Sec.~3.5.3
+ \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-switching}
 \end{figure}
 \figurenotebooktext{figures/19_charge-storage-switching/fig_19_01.ipynb}
@@ -129,10 +137,14 @@ The trapezoidal weights $w_i$ equal $1/2$ at endpoints and one inside.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-charge-storage.pdf}
- \caption{Removal of a stored minority-carrier profile after the injecting
- boundary is switched to equilibrium, together with total stored charge and
- extraction current.  The implicit scheme preserves nonnegative carrier
- density for the demonstrated step size.\figurenotebookmark}
+ \caption{Backward-Euler removal of a stored minority-carrier profile after
+ the injecting boundary is clamped to equilibrium, using a
+ $180\,\mu\mathrm{m}$ neutral region, $D=1.2\times10^{-3}\,
+ \mathrm{m^2\,s^{-1}}$, $\tau=3\,\mu\mathrm{s}$, and
+ $\Delta t=20\,\mathrm{ns}$.  The panels show the computed profile, stored
+ charge, and extraction current; the scheme preserves nonnegative density and
+ satisfies the charge-balance/refinement checks stated below.  See Sze--Lee
+ Chapter~3, Sec.~3.5.3 \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-charge-storage}
 \end{figure}
 \figurenotebooktext{figures/19_charge-storage-switching/fig_19_01.ipynb}

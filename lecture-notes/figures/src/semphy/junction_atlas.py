@@ -1,8 +1,10 @@
-"""Original schematic figure atlas for Sze--Lee Chapter 3 topics.
+"""Equation-driven figures and representative diagrams for junction physics.
 
-The figures are generated from equations or redrawn as original instructional
-schematics.  They cover the physical subjects of Figs. 1--30 in Chapter 3 of
-Sze and Lee without reproducing the textbook artwork.
+Every plotted physical trend is generated from a stated analytic or numerical
+model with declared material parameters.  Circuit topologies and mechanism
+sketches are retained only as explicitly representative diagrams.  The module
+covers the physical subjects of Sze and Lee Chapter 3 without reproducing the
+textbook artwork.
 """
 
 from __future__ import annotations
@@ -12,16 +14,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle, Rectangle
 from scipy.constants import Boltzmann as K_B
+from scipy.constants import electron_mass as ELECTRON_MASS
 from scipy.constants import elementary_charge as Q
 from scipy.constants import epsilon_0 as EPSILON_0
+from scipy.constants import hbar as HBAR
 from scipy.optimize import brentq
 
 from .junctions import (
     FIGURE_DIR,
     abrupt_depletion_profile,
+    anderson_band_offsets,
     avalanche_breakdown_voltage,
+    avalanche_integral,
+    depletion_capacitance,
     ideal_diffusion_saturation_current_density,
     ideal_diode_current_density,
+    minority_diffusion_fd,
     solve_poisson_boltzmann_junction,
 )
 
@@ -49,7 +57,7 @@ def _save(figure: plt.Figure, name: str) -> None:
     figure.savefig(
         FIGURE_DIR / name,
         metadata={
-            "Creator": "SEMPHY01 original junction schematic generator",
+            "Creator": "SEMPHY01 equation-driven junction figure generator",
             "Producer": "Matplotlib",
             "CreationDate": None,
             "ModDate": None,
@@ -62,23 +70,6 @@ def _clean(axis: plt.Axes) -> None:
     """Remove upper and right spines and add a light grid."""
     axis.spines[["top", "right"]].set_visible(False)
     axis.grid(alpha=0.17)
-
-
-def _band_diagram(axis: plt.Axes, barrier: float, title: str, *, offsets: bool = False) -> None:
-    """Draw a compact p--n band diagram with a specified barrier height."""
-    x = np.linspace(-1.0, 1.0, 300)
-    bend = barrier * (1.0 - np.tanh(3.0 * x)) / 2.0
-    if offsets:
-        bend = bend + np.where(x >= 0.0, 0.18, 0.0)
-    axis.plot(x, bend + 0.55, color=BLUE, label=r"$E_C$")
-    axis.plot(x, bend - 0.55, color=RED, label=r"$E_V$")
-    axis.axhline(0.0, color=GRAY, linestyle="--", label=r"$E_F$")
-    axis.axvline(0.0, color="0.65", linestyle=":")
-    axis.text(-0.86, -0.92, "p", color=RED, fontweight="bold")
-    axis.text(0.80, -0.92, "n", color=BLUE, fontweight="bold")
-    axis.set(xlim=(-1, 1), ylim=(-1.0, 1.45), xlabel="position", ylabel="energy", title=title)
-    axis.set_yticks([])
-    _clean(axis)
 
 
 def junction_formation_atlas() -> None:
@@ -136,7 +127,7 @@ def junction_formation_atlas() -> None:
     axes[0, 0].set(
         xlabel="junction voltage (V)",
         ylabel=r"current density (A m$^{-2}$)",
-        title="Long-base diffusion rectification",
+        title="Diffusion rectification (Chapter 18 preview)",
     )
     axes[0, 0].legend()
     _clean(axes[0, 0])
@@ -248,37 +239,99 @@ def doping_electrostatics_atlas() -> None:
     axes[0, 1].legend()
     _clean(axes[0, 1])
 
-    for barrier, label, color in ((0.75, "equilibrium", GRAY), (0.38, "forward bias", RED), (1.05, "reverse bias", BLUE)):
-        bend = barrier * (1.0 - np.tanh(3.5 * x)) / 2
-        axes[1, 0].plot(x, bend, color=color, label=label)
-    axes[1, 0].set(xlabel="position", ylabel=r"$E_C$ shift (eV)", title="Bias changes barrier and depletion width")
+    acceptor, donor, intrinsic = 5.0e22, 1.0e22, 1.0e16
+    permittivity = 11.7 * EPSILON_0
+    bias_states = (
+        (0.0, "equilibrium", GRAY),
+        (0.35, "forward bias", RED),
+        (-1.0, "reverse bias", BLUE),
+    )
+    for applied_voltage, label, color in bias_states:
+        profile = abrupt_depletion_profile(
+            acceptor,
+            donor,
+            intrinsic,
+            300.0,
+            permittivity,
+            applied_voltage_v=applied_voltage,
+            points=501,
+        )
+        position_um = np.asarray(profile["position_m"]) * 1.0e6
+        # Band-edge shifts in electron-volts are numerically equal to minus
+        # the electrostatic-potential change in volts.
+        conduction_shift_ev = -np.asarray(profile["potential_v"])
+        axes[1, 0].plot(position_um, conduction_shift_ev, color=color, label=label)
+        axes[1, 1].plot(
+            position_um,
+            np.asarray(profile["field_v_m"]) / 1.0e5,
+            color=color,
+            label=label,
+        )
+    axes[1, 0].set(
+        xlabel="position (µm)",
+        ylabel=r"$E_C(x)-E_C(p\ \mathrm{bulk})$ (eV)",
+        title="Calculated barrier and depletion width",
+    )
     axes[1, 0].legend()
     _clean(axes[1, 0])
 
-    widths = (0.62, 0.42, 0.85)
-    for width, label, color in zip(widths, ("equilibrium", "forward", "reverse"), (GRAY, RED, BLUE), strict=True):
-        axes[1, 1].plot([-width, 0.0, width], [0.0, -1.0, 0.0], color=color, label=label)
-    axes[1, 1].set(xlabel="position", ylabel="field (normalized)", title="Bias-dependent depletion field")
+    axes[1, 1].set(
+        xlabel="position (µm)",
+        ylabel=r"field ($10^5$ V m$^{-1}$)",
+        title="Calculated bias-dependent field",
+    )
     axes[1, 1].legend()
     _clean(axes[1, 1])
     _save(figure, "junction-atlas-doping-bias.pdf")
 
 
 def graded_junction_atlas() -> None:
-    """Generate linearly graded charge, field, potential, and material trends."""
+    """Generate calculated linearly graded junction electrostatics."""
     figure, axes = plt.subplots(2, 2, figsize=(9.0, 6.2), layout="constrained")
-    x = np.linspace(-1.0, 1.0, 501)
-    charge = x
-    field = 0.5 * (x**2 - 1.0)
-    potential = 0.5 * x - x**3 / 6.0
-    axes[0, 0].plot(x, charge, color=GREEN)
+    temperature = 300.0
+    intrinsic_m3 = 1.0e16
+    permittivity = 11.7 * EPSILON_0
+    gradient_cm4 = 1.0e20
+    gradient_m4 = gradient_cm4 * 1.0e8
+    thermal_voltage = K_B * temperature / Q
+
+    def representative_equation(voltage: float) -> float:
+        width = (12.0 * permittivity * voltage / (Q * gradient_m4)) ** (1.0 / 3.0)
+        edge_doping = gradient_m4 * width / 2.0
+        return voltage - 2.0 * thermal_voltage * np.log(edge_doping / intrinsic_m3)
+
+    built_in = brentq(representative_equation, 0.05, 2.5)
+    width = (12.0 * permittivity * built_in / (Q * gradient_m4)) ** (1.0 / 3.0)
+    half_width = width / 2.0
+    position = np.linspace(-half_width, half_width, 501)
+    net_doping = gradient_m4 * position
+    field = Q * gradient_m4 * (position**2 - half_width**2) / (2.0 * permittivity)
+    potential = Q * gradient_m4 / (2.0 * permittivity) * (
+        half_width**2 * (position + half_width)
+        - (position**3 + half_width**3) / 3.0
+    )
+    position_um = position * 1.0e6
+
+    axes[0, 0].plot(position_um, net_doping / 1.0e6, color=GREEN)
     axes[0, 0].axhline(0, color="black", linewidth=0.7)
-    axes[0, 0].set(xlabel="position", ylabel="net doping", title="Linear impurity gradient")
-    axes[0, 1].plot(x, field, color=BLUE)
-    axes[0, 1].set(xlabel="position", ylabel="field", title="Parabolic electric field")
-    axes[1, 0].plot(x, potential - potential.min(), color=ORANGE, label=r"$\psi$")
-    axes[1, 0].plot(x, 0.7 - (potential - potential.min()), color=BLUE, label=r"$E_C$ (schematic)")
-    axes[1, 0].set(xlabel="position", ylabel="normalized value", title="Cubic potential and band bending")
+    axes[0, 0].set(
+        xlabel="position (µm)",
+        ylabel=r"$N_D-N_A$ (cm$^{-3}$)",
+        title="Specified linear impurity gradient",
+    )
+    axes[0, 1].plot(position_um, field / 1.0e5, color=BLUE)
+    axes[0, 1].set(
+        xlabel="position (µm)",
+        ylabel=r"field ($10^5$ V m$^{-1}$)",
+        title="Poisson-derived parabolic field",
+    )
+    axes[1, 0].plot(position_um, potential, color=ORANGE, label=r"$\psi$")
+    axes[1, 0].plot(position_um, -potential, color=BLUE, label=r"$E_C-E_C(-W/2)$")
+    axes[1, 0].set(
+        xlabel="position (µm)",
+        ylabel="potential (V) or band shift (eV)",
+        title="Integrated potential and band shift",
+    )
     axes[1, 0].legend()
 
     gradients_cm4 = np.logspace(18, 24, 100)
@@ -302,36 +355,90 @@ def graded_junction_atlas() -> None:
 
 
 def capacitance_construction_atlas() -> None:
-    """Generate incremental depletion-charge and profile-engineering panels."""
+    """Generate calculated incremental charge, field, and varactor curves."""
     figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.4), layout="constrained")
-    x = np.linspace(0.0, 1.2, 400)
-    doping = 0.55 + 0.35 * x + 0.08 * np.sin(7 * x)
-    w1, w2 = 0.72, 0.88
-    axes[0].plot(x, doping, color=GREEN)
-    axes[0].fill_between(x, 0, doping, where=(x >= w1) & (x <= w2), color=ORANGE, alpha=0.45, label=r"$\mathrm{d}Q/q$")
-    axes[0].axvline(w1, color=GRAY, linestyle="--")
-    axes[0].axvline(w2, color=GRAY, linestyle="--")
-    axes[0].set(xlabel="light-side position", ylabel="dopant density", title="Moving depletion edge")
+    permittivity = 11.7 * EPSILON_0
+    built_in = 0.80
+    base_doping = 2.0e21
+    length_scale = 2.0e-6
+    gradient_factor = 0.8
+
+    def linear_doping(position_m: np.ndarray | float) -> np.ndarray:
+        position = np.asarray(position_m)
+        return base_doping * (1.0 + gradient_factor * position / length_scale)
+
+    def linear_drop(width_m: float) -> float:
+        return Q * base_doping / permittivity * (
+            width_m**2 / 2.0
+            + gradient_factor * width_m**3 / (3.0 * length_scale)
+        )
+
+    reverse_1, reverse_2 = 1.0, 1.5
+    width_1 = brentq(lambda width: linear_drop(width) - (built_in + reverse_1), 1e-9, 10e-6)
+    width_2 = brentq(lambda width: linear_drop(width) - (built_in + reverse_2), 1e-9, 10e-6)
+    position = np.linspace(0.0, width_2 * 1.12, 500)
+    doping = linear_doping(position)
+    axes[0].plot(position * 1.0e6, doping / 1.0e6, color=GREEN)
+    axes[0].fill_between(
+        position * 1.0e6,
+        0,
+        doping / 1.0e6,
+        where=(position >= width_1) & (position <= width_2),
+        color=ORANGE,
+        alpha=0.45,
+        label=r"$\mathrm{d}Q/q$",
+    )
+    axes[0].axvline(width_1 * 1.0e6, color=GRAY, linestyle="--")
+    axes[0].axvline(width_2 * 1.0e6, color=GRAY, linestyle="--")
+    axes[0].set(
+        xlabel="light-side position (µm)",
+        ylabel=r"dopant density (cm$^{-3}$)",
+        title="Calculated moving depletion edge",
+    )
     axes[0].legend()
 
-    field1 = -np.maximum(w1 - x, 0) * (0.55 + 0.15 * x)
-    field2 = -np.maximum(w2 - x, 0) * (0.55 + 0.15 * x)
-    axes[1].plot(x, field1, label=r"$V_R$")
-    axes[1].plot(x, field2, label=r"$V_R+\mathrm{d}V$")
-    axes[1].fill_between(x, field1, field2, color=ORANGE, alpha=0.35)
-    axes[1].set(xlabel="position", ylabel="electric field", title="Incremental field area")
+    def field(position_m: np.ndarray, width_m: float) -> np.ndarray:
+        inside = position_m <= width_m
+        result = np.zeros_like(position_m)
+        x_inside = position_m[inside]
+        result[inside] = -Q * base_doping / permittivity * (
+            width_m - x_inside
+            + gradient_factor * (width_m**2 - x_inside**2) / (2.0 * length_scale)
+        )
+        return result
+
+    field_1 = field(position, width_1)
+    field_2 = field(position, width_2)
+    axes[1].plot(position * 1.0e6, field_1 / 1.0e5, label=fr"$V_R={reverse_1:.1f}$ V")
+    axes[1].plot(position * 1.0e6, field_2 / 1.0e5, label=fr"$V_R={reverse_2:.1f}$ V")
+    axes[1].fill_between(position * 1.0e6, field_1 / 1.0e5, field_2 / 1.0e5, color=ORANGE, alpha=0.35)
+    axes[1].set(
+        xlabel="position (µm)",
+        ylabel=r"electric field ($10^5$ V m$^{-1}$)",
+        title="Poisson-integrated incremental field",
+    )
     axes[1].legend()
 
-    centered = np.linspace(-1, 1, 400)
+    reverse = np.linspace(0.0, 10.0, 160)
     profiles = {
-        "hyperabrupt": np.sign(centered) * np.maximum(np.abs(centered), 0.08) ** -0.45,
-        "abrupt": np.sign(centered),
-        "linearly graded": centered,
+        "hyperabrupt": lambda x: base_doping * (1.0 + x / length_scale) ** -1.5,
+        "abrupt": lambda x: base_doping * np.ones_like(x),
+        "linearly graded": lambda x: base_doping * (1.0 + x / length_scale),
     }
     for label, profile in profiles.items():
-        axes[2].plot(centered, profile, label=label)
-    axes[2].set_ylim(-3.3, 3.3)
-    axes[2].set(xlabel="position", ylabel="net doping (normalized)", title="Varactor profile engineering")
+        widths = []
+        for voltage in built_in + reverse:
+            def depletion_drop(width_m: float) -> float:
+                grid = np.linspace(0.0, width_m, 301)
+                return Q / permittivity * np.trapezoid(grid * profile(grid), grid)
+            widths.append(brentq(lambda width: depletion_drop(width) - voltage, 1e-9, 12e-6))
+        capacitance = permittivity / np.asarray(widths)
+        axes[2].plot(reverse, capacitance * 1.0e5, label=label)
+    axes[2].set(
+        xlabel="reverse bias (V)",
+        ylabel=r"$C/A$ (nF cm$^{-2}$)",
+        title="Calculated varactor tuning",
+    )
     axes[2].legend()
     for axis in axes:
         _clean(axis)
@@ -339,62 +446,234 @@ def capacitance_construction_atlas() -> None:
 
 
 def injection_transport_atlas() -> None:
-    """Generate biased band, carrier-injection, and current-component panels."""
+    """Generate calculated biased bands, minority injection, and current flow."""
     figure, axes = plt.subplots(2, 2, figsize=(9.0, 6.2), layout="constrained")
-    _band_diagram(axes[0, 0], 0.36, "Forward bias: reduced barrier")
-    _band_diagram(axes[0, 1], 1.04, "Reverse bias: increased barrier")
-    x = np.linspace(-3.0, 3.0, 601)
-    dn = np.where(x < 0, np.exp(x / 0.75), 0.0)
-    dp = np.where(x >= 0, np.exp(-x / 0.95), 0.0)
-    axes[1, 0].plot(x, dn, color=BLUE, label=r"injected $\Delta n_p$")
-    axes[1, 0].plot(x, dp, color=RED, label=r"injected $\Delta p_n$")
-    axes[1, 0].fill_between(x, 0, dn + dp, color=GREEN, alpha=0.15, label="stored minority charge")
-    axes[1, 0].axvspan(-0.18, 0.18, color="0.8", alpha=0.7, label="depletion region")
-    axes[1, 0].set(xlabel="position", ylabel="excess density", title="Forward-bias minority injection")
-    axes[1, 0].legend(ncol=2)
+    acceptor, donor, intrinsic, temperature = 5.0e22, 1.0e22, 1.0e16, 300.0
+    permittivity = 11.7 * EPSILON_0
+    band_gap = 1.12
+    forward_bias, reverse_bias = 0.35, -1.0
 
-    electron = 0.5 * (1.0 + np.tanh(1.5 * x))
-    hole = 1.0 - electron
-    axes[1, 1].plot(x, electron, color=BLUE, label=r"$J_n$")
-    axes[1, 1].plot(x, hole, color=RED, label=r"$J_p$")
-    axes[1, 1].plot(x, electron + hole, color="black", linestyle="--", label=r"$J_n+J_p$")
-    axes[1, 1].set(xlabel="position", ylabel="current component", title="Ideal steady current conversion")
+    for axis, applied_voltage, title in (
+        (axes[0, 0], forward_bias, "Forward bias: calculated barrier"),
+        (axes[0, 1], reverse_bias, "Reverse bias: calculated barrier"),
+    ):
+        profile = abrupt_depletion_profile(
+            acceptor,
+            donor,
+            intrinsic,
+            temperature,
+            permittivity,
+            applied_voltage_v=applied_voltage,
+            points=501,
+        )
+        position_um = np.asarray(profile["position_m"]) * 1.0e6
+        conduction = -np.asarray(profile["potential_v"])
+        axis.plot(position_um, conduction, color=BLUE, label=r"$E_C$")
+        axis.plot(position_um, conduction - band_gap, color=RED, label=r"$E_V$")
+        axis.axvline(0.0, color="0.65", linestyle=":")
+        axis.set(xlabel="position (µm)", ylabel="energy shift (eV)", title=title)
+        axis.legend()
+        _clean(axis)
+
+    thermal_voltage = K_B * temperature / Q
+    electron_mobility, hole_mobility = 0.135, 0.048
+    electron_diffusivity = electron_mobility * thermal_voltage
+    hole_diffusivity = hole_mobility * thermal_voltage
+    electron_lifetime = hole_lifetime = 1.0e-6
+    electron_length = np.sqrt(electron_diffusivity * electron_lifetime)
+    hole_length = np.sqrt(hole_diffusivity * hole_lifetime)
+    excess_factor = np.expm1(forward_bias / thermal_voltage)
+    excess_electron_edge = intrinsic**2 / acceptor * excess_factor
+    excess_hole_edge = intrinsic**2 / donor * excess_factor
+    p_distance = np.linspace(-4.0 * electron_length, 0.0, 350)
+    n_distance = np.linspace(0.0, 4.0 * hole_length, 350)
+    excess_electron = excess_electron_edge * np.exp(p_distance / electron_length)
+    excess_hole = excess_hole_edge * np.exp(-n_distance / hole_length)
+    axes[1, 0].semilogy(
+        p_distance * 1.0e6,
+        excess_electron / 1.0e6,
+        color=BLUE,
+        label=r"$\Delta n_p$",
+    )
+    axes[1, 0].semilogy(
+        n_distance * 1.0e6,
+        excess_hole / 1.0e6,
+        color=RED,
+        label=r"$\Delta p_n$",
+    )
+    axes[1, 0].axvline(0.0, color="0.65", linestyle=":")
+    axes[1, 0].set(
+        xlabel="distance from depletion edge (µm)",
+        ylabel=r"excess density (cm$^{-3}$)",
+        title="Diffusion-equation minority injection",
+    )
+    axes[1, 0].legend()
+
+    electron_edge_current = Q * electron_diffusivity * excess_electron_edge / electron_length
+    hole_edge_current = Q * hole_diffusivity * excess_hole_edge / hole_length
+    total_current = electron_edge_current + hole_edge_current
+    electron_current_left = electron_edge_current * np.exp(p_distance / electron_length)
+    hole_current_left = total_current - electron_current_left
+    hole_current_right = hole_edge_current * np.exp(-n_distance / hole_length)
+    electron_current_right = total_current - hole_current_right
+    current_position = np.concatenate((p_distance, n_distance[1:])) * 1.0e6
+    electron_current = np.concatenate((electron_current_left, electron_current_right[1:]))
+    hole_current = np.concatenate((hole_current_left, hole_current_right[1:]))
+    axes[1, 1].plot(current_position, electron_current, color=BLUE, label=r"$J_n$")
+    axes[1, 1].plot(current_position, hole_current, color=RED, label=r"$J_p$")
+    axes[1, 1].plot(
+        current_position,
+        electron_current + hole_current,
+        color="black",
+        linestyle="--",
+        label=r"$J_n+J_p$",
+    )
+    axes[1, 1].set(
+        xlabel="distance from depletion edge (µm)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="Continuity-constrained current conversion",
+    )
     axes[1, 1].legend()
-    for axis in axes.flat:
+    for axis in axes[1, :]:
         _clean(axis)
     _save(figure, "junction-atlas-injection.pdf")
 
 
 def diode_characteristics_atlas() -> None:
-    """Generate ideal, nonideal, and temperature-dependent diode characteristics."""
+    """Generate calculated ideal, nonideal, and temperature-dependent curves."""
     figure, axes = plt.subplots(2, 2, figsize=(9.2, 6.4), layout="constrained")
-    thermal_voltage = K_B * 300.0 / Q
-    voltage = np.linspace(-0.25, 0.82, 500)
-    current = 1e-11 * np.expm1(np.clip(voltage / thermal_voltage, -100, 28))
+    temperature = 300.0
+    thermal_voltage = K_B * temperature / Q
+    acceptor, donor = 5.0e22, 1.0e22
+
+    def saturation_current(
+        intrinsic: float,
+        electron_mobility: float,
+        hole_mobility: float,
+        lifetime: float,
+    ) -> float:
+        return ideal_diffusion_saturation_current_density(
+            acceptor,
+            donor,
+            intrinsic,
+            electron_mobility * thermal_voltage,
+            hole_mobility * thermal_voltage,
+            lifetime,
+            lifetime,
+        )
+
+    silicon_js = saturation_current(1.0e16, 0.135, 0.048, 1.0e-6)
+    voltage = np.linspace(-0.25, 0.72, 500)
+    current = ideal_diode_current_density(voltage, silicon_js, temperature)
     axes[0, 0].plot(voltage, current, color=BLUE)
-    axes[0, 0].set(xlabel="voltage (V)", ylabel="current density", title="Ideal diode: Cartesian scale")
-    axes[0, 0].set_ylim(-2e-11, 18)
-    axes[0, 1].semilogy(voltage, np.maximum(np.abs(current), 1e-14), color=BLUE)
-    axes[0, 1].set(xlabel="voltage (V)", ylabel="current magnitude", title="Ideal diode: semilog scale")
+    axes[0, 0].set(
+        xlabel="voltage (V)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="Calculated ideal Si diode: Cartesian scale",
+    )
+    axes[0, 0].set_ylim(-2.0 * silicon_js, 1.2 * np.max(current))
+    axes[0, 1].semilogy(voltage, np.maximum(np.abs(current), silicon_js * 1.0e-4), color=BLUE)
+    axes[0, 1].set(
+        xlabel="voltage (V)",
+        ylabel=r"$|J|$ (A m$^{-2}$)",
+        title="Calculated ideal Si diode: semilog scale",
+    )
 
-    forward = np.linspace(0.05, 1.25, 500)
-    for material, js, j02, resistance, color in (("Si", 1e-11, 2e-8, 0.035, BLUE), ("GaAs", 1e-16, 2e-10, 0.06, RED)):
-        ideal = js * np.exp(forward / thermal_voltage) + j02 * np.exp(forward / (2 * thermal_voltage))
-        measured = ideal / (1.0 + resistance * ideal)
-        axes[1, 0].semilogy(forward, measured, color=color, label=material)
-    axes[1, 0].plot(forward, 1e-8 * np.exp(forward / thermal_voltage), "k:", label=r"$\eta=1$")
-    axes[1, 0].plot(forward, 1e-5 * np.exp(forward / (2 * thermal_voltage)), "k--", label=r"$\eta=2$")
-    axes[1, 0].set(xlabel="forward voltage (V)", ylabel="current (schematic)", title="Ideality and series-resistance regimes")
-    axes[1, 0].legend(ncol=2)
+    materials = (
+        {
+            "label": "Si",
+            "intrinsic": 1.0e16,
+            "eps": 11.7 * EPSILON_0,
+            "mu_n": 0.135,
+            "mu_p": 0.048,
+            "tau": 1.0e-6,
+            "tau_g": 1.0e-6,
+            "rs": 2.0e-5,
+            "color": BLUE,
+        },
+        {
+            "label": "GaAs",
+            "intrinsic": 2.0e12,
+            "eps": 12.9 * EPSILON_0,
+            "mu_n": 0.85,
+            "mu_p": 0.04,
+            "tau": 1.0e-9,
+            "tau_g": 1.0e-9,
+            "rs": 4.0e-5,
+            "color": RED,
+        },
+    )
+    forward = np.linspace(0.0, 1.15, 350)
+    for material in materials:
+        js = saturation_current(
+            material["intrinsic"],
+            material["mu_n"],
+            material["mu_p"],
+            material["tau"],
+        )
+        depletion = abrupt_depletion_profile(
+            acceptor,
+            donor,
+            material["intrinsic"],
+            temperature,
+            material["eps"],
+        )
+        generation_scale = (
+            Q
+            * material["intrinsic"]
+            * float(depletion["width_m"])
+            / (2.0 * material["tau_g"])
+        )
+        curve = []
+        for applied_voltage in forward:
+            upper = max(applied_voltage / material["rs"], 1.0e-20)
+            def residual(current_density: float) -> float:
+                junction_voltage = applied_voltage - current_density * material["rs"]
+                return current_density - (
+                    js * np.expm1(np.clip(junction_voltage / thermal_voltage, -100.0, 80.0))
+                    + generation_scale
+                    * np.expm1(np.clip(junction_voltage / (2.0 * thermal_voltage), -100.0, 80.0))
+                )
+            curve.append(0.0 if applied_voltage == 0.0 else brentq(residual, 0.0, upper))
+        axes[1, 0].semilogy(
+            forward,
+            np.maximum(curve, 1.0e-20),
+            color=material["color"],
+            label=material["label"],
+        )
+    axes[1, 0].set(
+        xlabel="forward voltage (V)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="SRH ideality plus implicit series resistance",
+    )
+    axes[1, 0].legend()
 
-    voltage_t = np.linspace(0.05, 0.82, 400)
-    for temperature, color in ((250, BLUE), (300, GREEN), (400, ORANGE), (450, RED)):
-        vt = K_B * temperature / Q
-        gap = 1.17 - 4.73e-4 * temperature**2 / (temperature + 636)
-        scale = temperature**3 * np.exp(-gap / vt)
-        curve = scale * np.exp(voltage_t / vt)
-        axes[1, 1].semilogy(voltage_t, curve / np.max(curve), color=color, label=f"{temperature} K")
-    axes[1, 1].set(xlabel="forward voltage (V)", ylabel="normalized current", title="Temperature shifts forward characteristics")
+    voltage_t = np.linspace(0.05, 0.72, 350)
+    conduction_dos_300, valence_dos_300 = 2.8e25, 1.04e25
+    for temp, color in ((250.0, BLUE), (300.0, GREEN), (400.0, ORANGE), (450.0, RED)):
+        vt = K_B * temp / Q
+        gap = 1.17 - 4.73e-4 * temp**2 / (temp + 636.0)
+        nc = conduction_dos_300 * (temp / 300.0) ** 1.5
+        nv = valence_dos_300 * (temp / 300.0) ** 1.5
+        intrinsic = np.sqrt(nc * nv) * np.exp(-gap / (2.0 * vt))
+        mu_n = 0.135 * (temp / 300.0) ** -2.2
+        mu_p = 0.048 * (temp / 300.0) ** -2.2
+        js = ideal_diffusion_saturation_current_density(
+            acceptor,
+            donor,
+            intrinsic,
+            mu_n * vt,
+            mu_p * vt,
+            1.0e-6,
+            1.0e-6,
+        )
+        curve = ideal_diode_current_density(voltage_t, js, temp)
+        axes[1, 1].semilogy(voltage_t, np.maximum(curve, 1.0e-30), color=color, label=f"{temp:.0f} K")
+    axes[1, 1].set(
+        xlabel="forward voltage (V)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="Varshni-gap Si temperature calculation",
+    )
     axes[1, 1].legend()
     for axis in axes.flat:
         _clean(axis)
@@ -402,29 +681,76 @@ def diode_characteristics_atlas() -> None:
 
 
 def temperature_characteristics_atlas() -> None:
-    """Generate forward and reverse silicon-diode temperature characteristics."""
+    """Generate calculated forward and reverse silicon-diode temperature curves."""
     figure, axes = plt.subplots(1, 2, figsize=(9.2, 3.6), layout="constrained")
-    forward_voltage = np.linspace(0.05, 0.82, 400)
-    reverse_voltage = np.linspace(0.0, 12.0, 400)
-    temperatures = ((250, BLUE), (300, GREEN), (400, ORANGE), (450, RED))
-    intrinsic_scales = []
-    for temperature, _ in temperatures:
+    forward_voltage = np.linspace(0.05, 0.72, 350)
+    reverse_voltage = np.linspace(0.0, 12.0, 220)
+    temperatures = ((250.0, BLUE), (300.0, GREEN), (400.0, ORANGE), (450.0, RED))
+    acceptor, donor = 5.0e22, 1.0e22
+    permittivity = 11.7 * EPSILON_0
+    conduction_dos_300, valence_dos_300 = 2.8e25, 1.04e25
+    diffusion_lifetime = 1.0e-6
+    generation_lifetime = 2.0e-6
+
+    for temperature, color in temperatures:
         thermal_voltage = K_B * temperature / Q
-        gap = 1.17 - 4.73e-4 * temperature**2 / (temperature + 636)
-        intrinsic_scales.append(temperature**1.5 * np.exp(-gap / (2.0 * thermal_voltage)))
-    reference = intrinsic_scales[1]
-    for (temperature, color), intrinsic in zip(temperatures, intrinsic_scales, strict=True):
-        thermal_voltage = K_B * temperature / Q
-        gap = 1.17 - 4.73e-4 * temperature**2 / (temperature + 636)
-        diffusion_scale = (intrinsic / reference) ** 2
-        forward = diffusion_scale * np.exp((forward_voltage - 0.62) / thermal_voltage)
-        generation = 2.0e-5 * (intrinsic / reference) * np.sqrt(0.8 + reverse_voltage)
-        diffusion_reverse = 2.0e-7 * diffusion_scale * np.ones_like(reverse_voltage)
-        reverse = generation + diffusion_reverse
-        axes[0].semilogy(forward_voltage, forward, color=color, label=f"{temperature} K")
-        axes[1].semilogy(reverse_voltage, reverse, color=color, label=f"{temperature} K")
-    axes[0].set(xlabel="forward voltage (V)", ylabel="current magnitude (normalized)", title="Forward-bias temperature dependence")
-    axes[1].set(xlabel="reverse-bias magnitude (V)", ylabel="current magnitude (normalized)", title="Generation-to-diffusion crossover")
+        gap = 1.17 - 4.73e-4 * temperature**2 / (temperature + 636.0)
+        conduction_dos = conduction_dos_300 * (temperature / 300.0) ** 1.5
+        valence_dos = valence_dos_300 * (temperature / 300.0) ** 1.5
+        intrinsic = np.sqrt(conduction_dos * valence_dos) * np.exp(
+            -gap / (2.0 * thermal_voltage)
+        )
+        electron_mobility = 0.135 * (temperature / 300.0) ** -2.2
+        hole_mobility = 0.048 * (temperature / 300.0) ** -2.2
+        saturation = ideal_diffusion_saturation_current_density(
+            acceptor,
+            donor,
+            intrinsic,
+            electron_mobility * thermal_voltage,
+            hole_mobility * thermal_voltage,
+            diffusion_lifetime,
+            diffusion_lifetime,
+        )
+        forward = ideal_diode_current_density(forward_voltage, saturation, temperature)
+        reverse = []
+        for magnitude in reverse_voltage:
+            depletion = abrupt_depletion_profile(
+                acceptor,
+                donor,
+                intrinsic,
+                temperature,
+                permittivity,
+                applied_voltage_v=-magnitude,
+            )
+            generation = (
+                Q
+                * intrinsic
+                * float(depletion["width_m"])
+                / (2.0 * generation_lifetime)
+            )
+            reverse.append(saturation + generation)
+        axes[0].semilogy(
+            forward_voltage,
+            np.maximum(forward, 1.0e-30),
+            color=color,
+            label=f"{temperature:.0f} K",
+        )
+        axes[1].semilogy(
+            reverse_voltage,
+            reverse,
+            color=color,
+            label=f"{temperature:.0f} K",
+        )
+    axes[0].set(
+        xlabel="forward voltage (V)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="Diffusion-current temperature dependence",
+    )
+    axes[1].set(
+        xlabel="reverse-bias magnitude (V)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="SRH generation plus diffusion saturation",
+    )
     for axis in axes:
         axis.legend()
         _clean(axis)
@@ -432,12 +758,44 @@ def temperature_characteristics_atlas() -> None:
 
 
 def small_signal_atlas() -> None:
-    """Generate the diode small-signal conductance and capacitance circuit."""
+    """Generate a parameterized diode small-signal equivalent circuit."""
+    temperature = 300.0
+    applied_voltage = 0.60
+    acceptor, donor, intrinsic = 5.0e22, 1.0e22, 1.0e16
+    permittivity = 11.7 * EPSILON_0
+    thermal_voltage = K_B * temperature / Q
+    electron_mobility, hole_mobility = 0.135, 0.048
+    lifetime = transit_time = 1.0e-6
+    saturation = ideal_diffusion_saturation_current_density(
+        acceptor,
+        donor,
+        intrinsic,
+        electron_mobility * thermal_voltage,
+        hole_mobility * thermal_voltage,
+        lifetime,
+        lifetime,
+    )
+    conductance = saturation * np.exp(applied_voltage / thermal_voltage) / thermal_voltage
+    depletion = abrupt_depletion_profile(
+        acceptor,
+        donor,
+        intrinsic,
+        temperature,
+        permittivity,
+        applied_voltage_v=applied_voltage,
+    )
+    depletion_capacitance_value = permittivity / float(depletion["width_m"])
+    diffusion_capacitance = transit_time * conductance
+
     figure, axis = plt.subplots(figsize=(8.4, 3.0), layout="constrained")
     axis.axis("off")
     axis.plot([0.5, 7.8], [2.4, 2.4], color="black")
     axis.plot([0.5, 7.8], [0.4, 0.4], color="black")
-    branches = ((2.0, r"$g_d$", "resistor"), (4.15, r"$C_j$", "capacitor"), (6.3, r"$C_d$", "capacitor"))
+    branches = (
+        (2.0, fr"$g_d={conductance * 1e-4:.2f}\,$S cm$^{{-2}}$", "resistor"),
+        (4.15, fr"$C_j/A={depletion_capacitance_value * 1e5:.1f}\,$nF cm$^{{-2}}$", "capacitor"),
+        (6.3, fr"$C_d/A={diffusion_capacitance * 1e2:.2f}\,\mu$F cm$^{{-2}}$", "capacitor"),
+    )
     for x, label, kind in branches:
         axis.plot([x, x], [2.4, 1.75], color="black")
         axis.plot([x, x], [1.05, 0.4], color="black")
@@ -451,7 +809,13 @@ def small_signal_atlas() -> None:
         axis.text(x, 0.0, label, ha="center", fontsize=12)
     axis.text(0.35, 2.4, "+", fontsize=15, va="center")
     axis.text(0.35, 0.4, "−", fontsize=15, va="center")
-    axis.text(4.15, 2.8, "linearized p–n-junction small-signal model", ha="center", fontweight="bold")
+    axis.text(
+        4.15,
+        2.8,
+        fr"linearized p–n-junction at $V={applied_voltage:.2f}$ V and $T={temperature:.0f}$ K",
+        ha="center",
+        fontweight="bold",
+    )
     axis.text(2.0, -0.45, "differential\nconductance", ha="center")
     axis.text(4.15, -0.45, "depletion\ncharge", ha="center")
     axis.text(6.3, -0.45, "stored minority\ncharge", ha="center")
@@ -460,8 +824,13 @@ def small_signal_atlas() -> None:
 
 
 def switching_atlas() -> None:
-    """Generate diode switching-circuit, recovery-waveform, and time panels."""
+    """Generate a switching topology and charge-control recovery calculation."""
     figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.5), layout="constrained")
+    forward_current = 100.0
+    reverse_current = 200.0
+    lifetime = 2.0e-6
+    initial_charge = lifetime * forward_current
+    storage_time = lifetime * np.log1p(forward_current / reverse_current)
     axes[0].axis("off")
     axes[0].plot([0.2, 1.1], [1.5, 1.5], color="black")
     axes[0].plot([1.1, 1.55], [1.5, 1.8], color="black", linewidth=2)
@@ -478,26 +847,49 @@ def switching_atlas() -> None:
     axes[0].text(1.25, 2.25, "switch", ha="center")
     axes[0].set(xlim=(-0.1, 3.25), ylim=(0.55, 2.5), title="Forward-to-reverse switching circuit")
 
-    time = np.linspace(-1.0, 5.0, 700)
-    current = np.where(time < 0.0, 1.0, np.where(time < 2.0, -1.5, -1.5 * np.exp(-(time - 2.0) / 0.65)))
-    axes[1].plot(time, current, color=BLUE)
+    time = np.linspace(-1.0e-6, 4.0e-6, 700)
+    stored_charge = np.where(
+        time < 0.0,
+        initial_charge,
+        (initial_charge + reverse_current * lifetime) * np.exp(-time / lifetime)
+        - reverse_current * lifetime,
+    )
+    stored_charge = np.maximum(stored_charge, 0.0)
+    current = np.where(
+        time < 0.0,
+        forward_current,
+        np.where(time <= storage_time, -reverse_current, 0.0),
+    )
+    axes[1].plot(time * 1.0e6, current, color=BLUE, label=r"$J(t)$")
     axes[1].axhline(0, color="black", linewidth=0.7)
-    axes[1].axvspan(0, 2.0, color=ORANGE, alpha=0.18, label="storage")
-    axes[1].axvspan(2.0, 4.2, color=GREEN, alpha=0.12, label="transition")
-    axes[1].set(xlabel="time", ylabel="diode current", title="Reverse-recovery waveform")
-    axes[1].legend()
+    axes[1].axvspan(0, storage_time * 1.0e6, color=ORANGE, alpha=0.18, label="storage")
+    axes[1].set(
+        xlabel="time (µs)",
+        ylabel=r"current density (A m$^{-2}$)",
+        title="Charge-control reverse recovery",
+    )
+    charge_axis = axes[1].twinx()
+    charge_axis.plot(time * 1.0e6, stored_charge * 1.0e5, color=GREEN, linestyle="--", label=r"$Q_s$")
+    charge_axis.set_ylabel(r"stored charge (nC cm$^{-2}$)", color=GREEN)
+    axes[1].legend(loc="lower right")
 
     ratio = np.logspace(-2, 2, 300)
     reduced_time = np.log1p(ratio)
     axes[2].semilogx(ratio, reduced_time, color=GREEN)
-    axes[2].set(xlabel=r"forward/reverse-current ratio $I_F/I_R$", ylabel=r"reduced removal time $t/\tau$", title="Charge-control switching trend")
+    axes[2].scatter([forward_current / reverse_current], [storage_time / lifetime], color=RED, zorder=3, label="waveform parameters")
+    axes[2].set(
+        xlabel=r"forward/reverse-current ratio $J_F/J_R$",
+        ylabel=r"storage time $t_s/\tau$",
+        title=r"$t_s/\tau=\ln(1+J_F/J_R)$",
+    )
+    axes[2].legend()
     for axis in axes[1:]:
         _clean(axis)
     _save(figure, "junction-atlas-switching.pdf")
 
 
 def breakdown_mechanisms_atlas() -> None:
-    """Generate tunneling-band and avalanche-multiplication schematics."""
+    """Generate representative mechanism diagrams and calculated multiplication."""
     figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.5), layout="constrained")
     x = np.linspace(-1, 1, 300)
     conduction = 0.9 - 0.85 * (x + 1)
@@ -519,11 +911,40 @@ def breakdown_mechanisms_atlas() -> None:
     axes[1].set(xlabel="position", title="Impact-ionization cascade")
     axes[1].set_yticks([])
 
-    distance = np.linspace(0, 1, 300)
-    for integral, color in ((0.35, GREEN), (0.75, ORANGE), (0.98, RED)):
-        multiplication = 1.0 / (1.0 - integral * distance)
-        axes[2].plot(distance, multiplication, color=color, label=fr"$\int\alpha dx={integral}$")
-    axes[2].set(xlabel=r"normalized depletion distance $x/W$", ylabel=r"multiplication $M(x)$", title="Current multiplication")
+    donor = 1.0e21
+    built_in = 0.80
+    permittivity = 11.7 * EPSILON_0
+    ionization_prefactor = 7.0e7
+    characteristic_field = 1.23e8
+    breakdown_voltage = avalanche_breakdown_voltage(
+        donor,
+        built_in,
+        permittivity,
+        ionization_prefactor,
+        characteristic_field,
+    )
+    reverse_voltage = np.linspace(0.0, 0.985 * breakdown_voltage, 300)
+    ionization_integral = np.array(
+        [
+            avalanche_integral(
+                voltage,
+                donor,
+                built_in,
+                permittivity,
+                ionization_prefactor,
+                characteristic_field,
+            )
+            for voltage in reverse_voltage
+        ]
+    )
+    multiplication = 1.0 / (1.0 - ionization_integral)
+    axes[2].semilogy(reverse_voltage, multiplication, color=RED)
+    axes[2].axvline(breakdown_voltage, color="black", linestyle="--", label=fr"$V_B={breakdown_voltage:.1f}$ V")
+    axes[2].set(
+        xlabel="reverse bias (V)",
+        ylabel=r"multiplication $M=[1-\int\alpha\,dx]^{-1}$",
+        title="Calculated avalanche multiplication",
+    )
     axes[2].legend()
     for axis in axes:
         _clean(axis)
@@ -531,39 +952,109 @@ def breakdown_mechanisms_atlas() -> None:
 
 
 def breakdown_design_atlas() -> None:
-    """Generate critical-field, breakdown, diffused, and punch-through trends."""
+    """Generate calculated silicon avalanche, tunneling, and punch-through trends."""
     figure, axes = plt.subplots(2, 2, figsize=(9.2, 6.4), layout="constrained")
     doping_cm3 = np.logspace(14, 18.2, 50)
-    doping_m3 = doping_cm3 * 1e6
+    doping_m3 = doping_cm3 * 1.0e6
     permittivity = 11.7 * EPSILON_0
-    breakdown = np.array([avalanche_breakdown_voltage(n, 0.8, permittivity, 7e7, 1.23e8, maximum_voltage_v=2e5) for n in doping_m3])
-    field = np.sqrt(2 * Q * doping_m3 * (breakdown + 0.8) / permittivity)
-    axes[0, 0].loglog(doping_cm3, field / 1e2, color=BLUE, label="avalanche field")
-    axes[0, 0].axhline(1e6, color=RED, linestyle="--", label="tunneling-scale field")
-    axes[0, 0].set(xlabel=r"background doping (cm$^{-3}$)", ylabel="critical field (V cm$^{-1}$)", title="Critical-field competition")
+    built_in = 0.80
+    ionization_prefactor = 7.0e7
+    characteristic_field = 1.23e8
+    breakdown = np.array(
+        [
+            avalanche_breakdown_voltage(
+                density,
+                built_in,
+                permittivity,
+                ionization_prefactor,
+                characteristic_field,
+                maximum_voltage_v=2.0e5,
+            )
+            for density in doping_m3
+        ]
+    )
+    field = np.sqrt(2.0 * Q * doping_m3 * (breakdown + built_in) / permittivity)
+    reduced_mass = 0.20 * ELECTRON_MASS
+    gap_j = 1.12 * Q
+    wkb_coefficient = 4.0 * np.sqrt(2.0 * reduced_mass) * gap_j**1.5 / (3.0 * Q * HBAR)
+    tunneling_probability = 1.0e-6
+    tunneling_field = wkb_coefficient / abs(np.log(tunneling_probability))
+    axes[0, 0].loglog(doping_cm3, field / 1.0e2, color=BLUE, label="avalanche criterion")
+    axes[0, 0].axhline(
+        tunneling_field / 1.0e2,
+        color=RED,
+        linestyle="--",
+        label=fr"WKB $T={tunneling_probability:.0e}$",
+    )
+    axes[0, 0].set(
+        xlabel=r"background doping (cm$^{-3}$)",
+        ylabel=r"critical field (V cm$^{-1}$)",
+        title="Calculated avalanche and tunneling scales",
+    )
     axes[0, 0].legend()
 
-    axes[0, 1].loglog(doping_cm3, breakdown, color=BLUE, label="one-sided abrupt")
-    axes[0, 1].loglog(doping_cm3, 1.7 * breakdown, color=GREEN, linestyle="--", label="graded trend")
-    axes[0, 1].set(xlabel=r"doping or equivalent gradient scale", ylabel="breakdown voltage (V)", title="Avalanche design curves")
-    axes[0, 1].legend()
+    axes[0, 1].loglog(doping_cm3, breakdown, color=BLUE)
+    axes[0, 1].set(
+        xlabel=r"one-sided donor density (cm$^{-3}$)",
+        ylabel="breakdown voltage (V)",
+        title="Avalanche integral equals unity",
+    )
 
-    gradient_scale = np.logspace(-2, 2, 300)
-    abrupt_limit = 25 * np.ones_like(gradient_scale)
-    graded_limit = 70 / np.sqrt(gradient_scale)
-    diffused = 1.0 / (1.0 / abrupt_limit + 1.0 / graded_limit)
-    axes[1, 0].loglog(gradient_scale, abrupt_limit, label="abrupt limit")
-    axes[1, 0].loglog(gradient_scale, graded_limit, label="graded limit")
-    axes[1, 0].loglog(gradient_scale, diffused, linewidth=2, label="diffused junction")
-    axes[1, 0].set(xlabel="profile parameter", ylabel="breakdown voltage", title="Diffused profile between limits")
+    for field_parameter, color in ((1.10e8, GREEN), (1.23e8, BLUE), (1.40e8, RED)):
+        voltage_curve = [
+            avalanche_breakdown_voltage(
+                density,
+                built_in,
+                permittivity,
+                ionization_prefactor,
+                field_parameter,
+                maximum_voltage_v=2.0e5,
+            )
+            for density in doping_m3
+        ]
+        axes[1, 0].loglog(
+            doping_cm3,
+            voltage_curve,
+            color=color,
+            label=fr"$B={field_parameter/1e8:.2f}\times10^8$ V m$^{{-1}}$",
+        )
+    axes[1, 0].set(
+        xlabel=r"one-sided donor density (cm$^{-3}$)",
+        ylabel="breakdown voltage (V)",
+        title="Ionization-parameter sensitivity",
+    )
     axes[1, 0].legend()
 
-    doping_low = np.logspace(13, 17, 250)
-    plane = 1.1e17 / doping_low
-    for thickness, color in ((10, RED), (20, GREEN), (50, BLUE)):
-        punch_limit = 18.0 * thickness
-        axes[1, 1].loglog(doping_low, np.minimum(plane, punch_limit), color=color, label=fr"$W={thickness}\,\mu$m")
-    axes[1, 1].set(xlabel=r"light-layer doping (cm$^{-3}$)", ylabel="supported voltage (V)", title="Punch-through voltage saturation")
+    doping_low_cm3 = np.logspace(13.5, 17.0, 180)
+    doping_low_m3 = doping_low_cm3 * 1.0e6
+    avalanche_low = np.array(
+        [
+            avalanche_breakdown_voltage(
+                density,
+                built_in,
+                permittivity,
+                ionization_prefactor,
+                characteristic_field,
+                maximum_voltage_v=2.0e5,
+            )
+            for density in doping_low_m3
+        ]
+    )
+    for thickness_um, color in ((10.0, RED), (20.0, GREEN), (50.0, BLUE)):
+        thickness = thickness_um * 1.0e-6
+        punch_through = Q * doping_low_m3 * thickness**2 / (2.0 * permittivity) - built_in
+        supported = np.maximum(np.minimum(avalanche_low, punch_through), 1.0e-3)
+        axes[1, 1].loglog(
+            doping_low_cm3,
+            supported,
+            color=color,
+            label=fr"layer thickness $={thickness_um:.0f}\,\mu$m",
+        )
+    axes[1, 1].set(
+        xlabel=r"light-layer doping (cm$^{-3}$)",
+        ylabel="supported reverse voltage (V)",
+        title="Avalanche versus punch-through limit",
+    )
     axes[1, 1].legend()
     for axis in axes.flat:
         _clean(axis)
@@ -571,7 +1062,7 @@ def breakdown_design_atlas() -> None:
 
 
 def curvature_atlas() -> None:
-    """Generate planar-edge geometry and curvature-dependent breakdown panels."""
+    """Generate representative edge geometry and radial-Poisson breakdown ratios."""
     figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.6), layout="constrained")
     axes[0].add_patch(Rectangle((-1.6, 0.25), 3.2, 0.35, color="0.75", label="mask/oxide"))
     axes[0].add_patch(Rectangle((-0.75, 0.24), 1.5, 0.38, color="white"))
@@ -584,52 +1075,135 @@ def curvature_atlas() -> None:
     axes[0].legend(loc="lower left")
     axes[0].set_aspect("equal")
 
-    normalized_radius = np.logspace(-1, 2, 300)
+    donor = 1.0e21
+    permittivity = 11.7 * EPSILON_0
+    critical_field = 3.0e7
+    charge_density = Q * donor
+    planar_width = permittivity * critical_field / charge_density
+    planar_voltage = 0.5 * critical_field * planar_width
+    normalized_radius = np.logspace(-1, 2, 180)
+    cylindrical_ratio = []
+    spherical_ratio = []
+    for radius_ratio in normalized_radius:
+        radius = radius_ratio * planar_width
+        cylindrical_width = brentq(
+            lambda width: charge_density / (2.0 * permittivity)
+            * (2.0 * width + width**2 / radius)
+            - critical_field,
+            1.0e-15,
+            2.0 * planar_width,
+        )
+        cylindrical_voltage = charge_density / (2.0 * permittivity) * (
+            (radius + cylindrical_width) ** 2
+            * np.log((radius + cylindrical_width) / radius)
+            - ((radius + cylindrical_width) ** 2 - radius**2) / 2.0
+        )
+        spherical_width = brentq(
+            lambda width: charge_density / (3.0 * permittivity)
+            * (
+                ((radius + width) ** 3 / radius**2) - radius
+            )
+            - critical_field,
+            1.0e-15,
+            2.0 * planar_width,
+        )
+        spherical_voltage = charge_density / (3.0 * permittivity) * (
+            (radius + spherical_width) ** 3
+            * (1.0 / radius - 1.0 / (radius + spherical_width))
+            - ((radius + spherical_width) ** 2 - radius**2) / 2.0
+        )
+        cylindrical_ratio.append(cylindrical_voltage / planar_voltage)
+        spherical_ratio.append(spherical_voltage / planar_voltage)
     axes[1].semilogx(normalized_radius, np.ones_like(normalized_radius), color="black", label="plane")
-    axes[1].semilogx(normalized_radius, 1 - 0.38 / (1 + normalized_radius), color=BLUE, label="cylindrical")
-    axes[1].semilogx(normalized_radius, 1 - 0.62 / (1 + normalized_radius), color=RED, label="spherical")
-    axes[1].set(xlabel=r"junction radius / plane depletion width", ylabel=r"$V_B/V_{B,\mathrm{plane}}$", title="Curvature lowers breakdown voltage")
+    axes[1].semilogx(normalized_radius, cylindrical_ratio, color=BLUE, label="cylindrical")
+    axes[1].semilogx(normalized_radius, spherical_ratio, color=RED, label="spherical")
+    axes[1].set(
+        xlabel=r"junction radius / plane depletion width",
+        ylabel=r"$V_B/V_{B,\mathrm{plane}}$",
+        title="Radial-Poisson curvature calculation",
+    )
     axes[1].legend()
     _clean(axes[1])
     _save(figure, "junction-atlas-curvature.pdf")
 
 
 def heterojunction_atlas() -> None:
-    """Generate isolated-material and equilibrium heterojunction band diagrams."""
+    """Generate a parameterized p-GaAs/n-AlAs Anderson-model junction."""
     figure, axes = plt.subplots(1, 2, figsize=(9.2, 3.8), layout="constrained")
-    for axis in axes:
-        axis.set_yticks([])
-        _clean(axis)
-    axes[0].axhline(1.45, color="black", label=r"$E_{vac}$")
-    axes[0].plot([-1.0, -0.1], [0.0, 0.0], color=BLUE)
-    axes[0].plot([-1.0, -0.1], [-1.42, -1.42], color=RED)
-    axes[0].plot([0.1, 1.0], [0.57, 0.57], color=BLUE)
-    axes[0].plot([0.1, 1.0], [-1.59, -1.59], color=RED)
-    axes[0].plot([-1.0, -0.1], [-0.20, -0.20], color=GRAY, linestyle="--")
-    axes[0].plot([0.1, 1.0], [-1.39, -1.39], color=GRAY, linestyle="--")
-    axes[0].annotate(r"$\chi_1$", (-0.7, 0.0), (-0.7, 1.25), arrowprops={"arrowstyle": "<->"}, ha="center")
-    axes[0].annotate(r"$\chi_2$", (0.7, 0.57), (0.7, 1.25), arrowprops={"arrowstyle": "<->"}, ha="center")
-    axes[0].text(-0.55, -0.25, "material 1", ha="center")
-    axes[0].text(0.55, -0.95, "material 2", ha="center")
-    axes[0].set(xlim=(-1.1, 1.1), ylim=(-2.45, 1.65), xlabel="isolated semiconductors", title="Before contact: affinity, gap, and work function")
+    temperature = 300.0
+    thermal_voltage = K_B * temperature / Q
+    affinity_gaas, gap_gaas, eps_gaas = 4.07, 1.42, 12.9 * EPSILON_0
+    affinity_alas, gap_alas, eps_alas = 3.50, 2.16, 10.1 * EPSILON_0
+    acceptor, donor = 5.0e22, 1.0e22
+    valence_dos_gaas, conduction_dos_alas = 7.0e24, 2.5e25
+    conduction_offset, valence_offset = anderson_band_offsets(
+        affinity_gaas,
+        gap_gaas,
+        affinity_alas,
+        gap_alas,
+    )
 
-    x = np.linspace(-1, 1, 400)
-    bend = 0.85 * (1 + np.tanh(3 * x)) / 2
-    ec = bend + np.where(x >= 0, 0.57, 0.0)
-    ev = np.where(x < 0, ec - 1.42, ec - 2.16)
-    axes[1].plot(x, ec, color=BLUE, label=r"$E_C$")
-    axes[1].plot(x, ev, color=RED, label=r"$E_V$")
-    axes[1].axhline(0, color=GRAY, linestyle="--", label=r"$E_F$")
-    axes[1].axvline(0, color="0.55", linestyle=":")
-    axes[1].annotate(r"$\Delta E_C$", (0.03, ec[len(x)//2]), (0.35, 1.45), arrowprops={"arrowstyle": "->"})
-    axes[1].annotate(r"$\Delta E_V$", (0.03, ev[len(x)//2]), (-0.45, -1.25), arrowprops={"arrowstyle": "->"})
-    axes[1].set(xlim=(-1, 1), ylim=(-1.7, 1.75), xlabel="position", title="After contact: flat Fermi level and band offsets")
+    gaas_ec_vac, gaas_ev_vac = -affinity_gaas, -affinity_gaas - gap_gaas
+    alas_ec_vac, alas_ev_vac = -affinity_alas, -affinity_alas - gap_alas
+    gaas_fermi_vac = gaas_ev_vac + thermal_voltage * np.log(valence_dos_gaas / acceptor)
+    alas_fermi_vac = alas_ec_vac - thermal_voltage * np.log(conduction_dos_alas / donor)
+    for axis in axes:
+        _clean(axis)
+    axes[0].axhline(0.0, color="black", label=r"$E_{\mathrm{vac}}$")
+    axes[0].plot([-1.0, -0.1], [gaas_ec_vac, gaas_ec_vac], color=BLUE, label=r"$E_C$")
+    axes[0].plot([-1.0, -0.1], [gaas_ev_vac, gaas_ev_vac], color=RED, label=r"$E_V$")
+    axes[0].plot([0.1, 1.0], [alas_ec_vac, alas_ec_vac], color=BLUE)
+    axes[0].plot([0.1, 1.0], [alas_ev_vac, alas_ev_vac], color=RED)
+    axes[0].plot([-1.0, -0.1], [gaas_fermi_vac, gaas_fermi_vac], color=GRAY, linestyle="--", label=r"$E_F$")
+    axes[0].plot([0.1, 1.0], [alas_fermi_vac, alas_fermi_vac], color=GRAY, linestyle="--")
+    axes[0].text(-0.55, gaas_ev_vac - 0.18, "p-GaAs", ha="center")
+    axes[0].text(0.55, alas_ev_vac - 0.18, "n-AlAs", ha="center")
+    axes[0].set(
+        xlim=(-1.1, 1.1),
+        ylim=(-6.0, 0.35),
+        xlabel="isolated semiconductors",
+        ylabel="energy relative to vacuum (eV)",
+        title="Calculated affinity, gap, and Fermi levels",
+    )
+    axes[0].legend(ncol=2, fontsize=7)
+
+    left_ec_bulk = gap_gaas - thermal_voltage * np.log(valence_dos_gaas / acceptor)
+    right_ec_bulk = thermal_voltage * np.log(conduction_dos_alas / donor)
+    built_in = left_ec_bulk + conduction_offset - right_ec_bulk
+    doping_ratio = acceptor / donor
+    p_width = np.sqrt(
+        2.0
+        * built_in
+        / Q
+        / (acceptor / eps_gaas + donor * doping_ratio**2 / eps_alas)
+    )
+    n_width = doping_ratio * p_width
+    p_position = np.linspace(-p_width, 0.0, 250, endpoint=False)
+    n_position = np.linspace(0.0, n_width, 350)
+    p_potential = Q * acceptor * (p_position + p_width) ** 2 / (2.0 * eps_gaas)
+    n_potential = built_in - Q * donor * (n_width - n_position) ** 2 / (2.0 * eps_alas)
+    p_ec = left_ec_bulk - p_potential
+    p_ev = p_ec - gap_gaas
+    n_ec = right_ec_bulk + built_in - n_potential
+    n_ev = n_ec - gap_alas
+    position_um = np.concatenate((p_position, n_position)) * 1.0e6
+    ec = np.concatenate((p_ec, n_ec))
+    ev = np.concatenate((p_ev, n_ev))
+    axes[1].plot(position_um, ec, color=BLUE, label=r"$E_C$")
+    axes[1].plot(position_um, ev, color=RED, label=r"$E_V$")
+    axes[1].axhline(0.0, color=GRAY, linestyle="--", label=r"$E_F$")
+    axes[1].axvline(0.0, color="0.55", linestyle=":")
+    axes[1].set(
+        xlabel="position (µm)",
+        ylabel="energy relative to $E_F$ (eV)",
+        title=fr"Depletion solution: $\Delta E_C={conduction_offset:.2f}$ eV, $\Delta E_V={valence_offset:.2f}$ eV",
+    )
     axes[1].legend()
     _save(figure, "junction-atlas-heterojunction.pdf")
 
 
 def generate_all_junction_atlas_figures() -> None:
-    """Generate every original schematic plate for Sze--Lee Chapter 3 topics."""
+    """Generate every calculated figure and representative diagram."""
     junction_formation_atlas()
     doping_electrostatics_atlas()
     graded_junction_atlas()

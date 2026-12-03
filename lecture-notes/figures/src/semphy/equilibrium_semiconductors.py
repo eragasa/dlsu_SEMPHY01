@@ -428,28 +428,29 @@ def extrinsic_levels_and_charge_states() -> None:
 
     Notes
     -----
-    A shallow donor level lies below the conduction-band edge and leaves a
-    positive ion when its electron enters the conduction band.  A shallow
-    acceptor level lies above the valence-band edge and becomes negative when
-    it receives a valence electron, leaving a mobile hole.  Energies are
-    schematic fractions of the displayed gap.
+    The calculation uses a 300 K silicon gap of 1.12 eV, a 45 meV donor
+    binding energy, and a 57 meV acceptor binding energy.  A shallow donor
+    leaves a positive ion when its electron enters the conduction band; a
+    shallow acceptor becomes negative when it receives a valence electron.
     """
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.6), sharey=True, layout="constrained")
     ev = 0.0
-    ec = 1.0
-    ed = 0.84
-    ea = 0.16
+    ec = 1.12
+    donor_binding = 0.045
+    acceptor_binding = 0.057
+    ed = ec - donor_binding
+    ea = ev + acceptor_binding
 
     for axis, title in zip(axes, ("donor", "acceptor"), strict=True):
         axis.set_xlim(0.0, 1.0)
-        axis.set_ylim(-0.12, 1.12)
+        axis.set_ylim(-0.12, 1.24)
         axis.axhspan(ev, ec, color="0.95")
         axis.hlines(ec, 0.08, 0.92, color="#123B66", lw=2)
         axis.hlines(ev, 0.08, 0.92, color="#123B66", lw=2)
         axis.text(0.94, ec, r"$E_C$", va="center", ha="right")
         axis.text(0.94, ev, r"$E_V$", va="center", ha="right")
         axis.set_xticks([])
-        axis.set_yticks([])
+        axis.set_ylabel(r"energy above $E_V$ (eV)")
         axis.set_title(title)
         axis.spines[:].set_visible(False)
 
@@ -476,7 +477,7 @@ def extrinsic_levels_and_charge_states() -> None:
         va="bottom",
     )
     axes[1].text(0.44, 0.58, r"$A^0\rightarrow A^- + h^+$", ha="center")
-    fig.suptitle("Localized dopant levels and mobile carriers")
+    fig.suptitle("Si dopant levels: $E_g=1.12$ eV, $E_C-E_D=45$ meV, $E_A-E_V=57$ meV")
     save(fig, "extrinsic-dopant-levels.pdf")
 
 

@@ -17,8 +17,10 @@ and graded depletion regions, and applied bias \cite[Chap.~3, Secs.~3.1--3.2]{sz
 \toprule
 Symbol & Meaning and SI unit unless stated otherwise \\
 \midrule
-$N_A,N_D,n_i$ & Ionized acceptor density, ionized donor density, and intrinsic carrier density, each in $\mathrm{m^{-3}}$. \\
-$n,p$ & Electron and hole densities in $\mathrm{m^{-3}}$. \\
+$N_A,N_D,n_i$ & Total acceptor density, total donor density, and intrinsic carrier density, each in $\mathrm{m^{-3}}$. \\
+$N_A^-,N_D^+$ & Ionized acceptor and donor densities in $\mathrm{m^{-3}}$; complete ionization gives $N_A^-=N_A$ and $N_D^+=N_D$. \\
+$n,p,N_C,N_V$ & Electron density, hole density, conduction-band effective density of states, and valence-band effective density of states, each in $\mathrm{m^{-3}}$. \\
+$E_C,E_V,E_F$ & Conduction-band edge, valence-band edge, and Fermi energy in joules unless explicitly plotted in electron-volts. \\
 $q,\kb,T,V_T$ & Positive elementary charge in coulombs, Boltzmann constant, absolute temperature in kelvin, and thermal voltage $V_T=\kb T/q$ in volts. \\
 $\psi,E,\varepsilon_s$ & Electrostatic potential in volts, electric field $E=-\dd\psi/\dd x$ in $\mathrm{V\,m^{-1}}$, and semiconductor permittivity in $\mathrm{F\,m^{-1}}$. \\
 $V_{\mathrm{bi}},V$ & Built-in potential and applied junction voltage in volts; $V>0$ denotes forward bias. \\
@@ -81,9 +83,10 @@ are different and carrier exchange has not yet been permitted.
 Band alignment before contact requires careful language.  Independent isolated
 bodies have arbitrary electrostatic-potential zeros, so an absolute statement
 that their $E_C$ and $E_V$ values are aligned or misaligned is meaningless
-until a common energy reference is chosen.  For a homojunction made from the
-same semiconductor and drawn on a common vacuum-energy reference, the band
-edges align while the Fermi levels differ, as in
+until a common energy reference is chosen.  In the ideal flat-band bulk model
+for a homojunction made from the same semiconductor, identical electron
+affinities and a common vacuum-energy reference align the band edges while the
+Fermi levels differ, as in
 \cref{fig:junction-atlas-formation}.  A different choice of potential zero can
 rigidly shift all three energies of either isolated piece without changing any
 physics.  Within each uniform neutral piece the bands are flat, and therefore
@@ -131,6 +134,12 @@ The contact potential is an internal equilibrium quantity.  A voltmeter does
 not read $V_{\mathrm{bi}}$ directly because contact potentials at the external
 terminals complete the electrochemical-potential balance.
 
+The rectifying-current panel in \cref{fig:junction-atlas-formation} is a
+preview rather than part of the equilibrium derivation.  Its long-base
+minority-diffusion model is developed in
+Chapter~\ref{ch:junction-current-voltage}; the remaining panels belong directly
+to the equilibrium calculation.
+
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-formation.pdf}
@@ -140,8 +149,9 @@ terminals complete the electrochemical-potential balance.
  current uses the long-base minority-diffusion model with
  $\mu_n=1350\,\mathrm{cm^2\,V^{-1}\,s^{-1}}$,
  $\mu_p=480\,\mathrm{cm^2\,V^{-1}\,s^{-1}}$, and
- $\tau_n=\tau_p=\SI{1}{\micro\second}$; the isolated Fermi levels
- follow effective-density-of-states statistics; and the contacted band edges
+ $\tau_n=\tau_p=\SI{1}{\micro\second}$ and previews the transport derivation
+ of Chapter~\ref{ch:junction-current-voltage}; the isolated Fermi levels follow
+ effective-density-of-states statistics; and the contacted band edges
  and smooth space charge come from the nonlinear Poisson--Boltzmann solution.
  The dashed charge profile is the depletion approximation for the same device.
  These panels cover the physical content introduced in Figs.~1--3 of Sze--Lee
@@ -158,8 +168,8 @@ The exact one-dimensional charge density is
   \label{eq:pn-exact-charge-density}
 \end{equation}
 where the superscripts emphasize that depletion charge is set by ionized
-rather than nominal dopant density.  Complete ionization replaces
-$N_D^+,N_A^-$ by $N_D,N_A$.  A frozen-ionization approximation instead imports
+rather than nominal dopant density.  Complete ionization sets
+$N_D^+=N_D$ and $N_A^-=N_A$.  A frozen-ionization approximation instead imports
 the homogeneous bulk values.  A local-equilibrium model recalculates dopant
 occupation as the bands bend and must retain $N_D^+(x)$ and $N_A^-(x)$ inside
 the nonlinear Poisson solve.
@@ -179,7 +189,7 @@ the quasi-neutral regions.  It replaces smooth transition layers by sharp
 edges at $x=-x_p$ and $x=x_n$.
 \end{definition}
 
-For an abrupt junction at $x=0$,
+For a completely ionized abrupt junction at $x=0$,
 \begin{equation}
  \rho(x)=
  \begin{cases}
@@ -194,17 +204,53 @@ Zero field in both neutral bulks requires total depletion charge to vanish:
   \boxed{N_Ax_p=N_Dx_n.}
   \label{eq:pn-charge-neutrality}
 \end{equation}
-Thus the lower-doped side supports the greater depletion width.
+Thus the lower-doped side supports the greater depletion width.  With
+incomplete ionization, the same relation uses the appropriate ionized
+concentrations $N_A^-$ and $N_D^+$.
 
-Integrating Poisson's equation gives a triangular field.  Its maximum magnitude
-at the metallurgical junction is
+Integrating Poisson's equation with $E(-x_p)=E(x_n)=0$ gives
+\begin{equation}
+ E(x)=
+ \begin{cases}
+  0,&x\leq -x_p,\\
+  -\dfrac{qN_A}{\varepsilon_s}(x+x_p),&-x_p<x<0,\\[4pt]
+  -\dfrac{qN_D}{\varepsilon_s}(x_n-x),&0<x<x_n,\\[4pt]
+  0,&x\geq x_n.
+ \end{cases}
+ \label{eq:pn-abrupt-field}
+\end{equation}
+The field is triangular and continuous at $x=0$ because of
+\cref{eq:pn-charge-neutrality}.  Its maximum magnitude at the metallurgical
+junction is
 \begin{equation}
   E_m=\frac{qN_Ax_p}{\varepsilon_s}
      =\frac{qN_Dx_n}{\varepsilon_s}.
   \label{eq:pn-maximum-field}
 \end{equation}
-The area under $-E(x)$ is the depletion potential.  Under applied junction
-voltage $V$, this drop is $V_{\mathrm{bi}}-V$, so
+
+Define the depletion-region voltage drop
+$V_{\mathrm{dep}}=V_{\mathrm{bi}}-V$ and choose $\psi(-x_p)=0$.
+A second integration gives
+\begin{equation}
+ \psi(x)=
+ \begin{cases}
+  0,&x\leq -x_p,\\
+  \dfrac{qN_A}{2\varepsilon_s}(x+x_p)^2,&-x_p<x<0,\\[5pt]
+  V_{\mathrm{dep}}
+  -\dfrac{qN_D}{2\varepsilon_s}(x_n-x)^2,&0<x<x_n,\\[5pt]
+  V_{\mathrm{dep}},&x\geq x_n.
+ \end{cases}
+ \label{eq:pn-abrupt-potential}
+\end{equation}
+The potential is quadratic on each side, and the area under $-E(x)$ equals
+$V_{\mathrm{dep}}$.
+
+For $V\neq0$ the junction is not in global thermal equilibrium: electron and
+hole populations are described by quasi-Fermi levels.  The expressions below
+use a quasi-static, low-injection depletion approximation in which the applied
+voltage changes the electrostatic drop to $V_{\mathrm{bi}}-V$.  They require
+$V<V_{\mathrm{bi}}$; near flat band or under strong forward injection, mobile
+charge and transport must be solved explicitly.  Under these conditions,
 \begin{align}
   W&=x_p+x_n
   =\sqrt{\frac{2\varepsilon_s}{q}(V_{\mathrm{bi}}-V)
@@ -242,11 +288,15 @@ The $1/3$ exponent distinguishes graded from abrupt junctions.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-doping-bias.pdf}
- \caption{Original plots of neutral-region potential components, abrupt and
- graded doping profiles, and barrier and field changes under equilibrium,
- forward bias, and reverse bias.  They reproduce the physical comparisons of
- Figs.~4, 5, and 8 in Sze--Lee Chapter~3 from the chapter equations rather than
- from scanned artwork \cite[Secs.~3.1--3.2]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated neutral-region potential components and canonical doping
+ definitions, followed by depletion barrier and field profiles for Si at
+ $T=300\,\mathrm K$, $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$,
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$, $n_i=10^{10}\,\mathrm{cm^{-3}}$, and
+ $\varepsilon_s=11.7\varepsilon_0$.  The bias states are $V=0$,
+ $+0.35\,\mathrm V$, and $-1.0\,\mathrm V$.  Every width and field follows from
+ the abrupt-depletion equations.  The panels correspond to the comparisons of
+ Figs.~4, 5, and 8 in Sze--Lee Chapter~3
+ \cite[Secs.~3.1--3.2]{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-doping-bias}
 \end{figure}
 \figurenotebooktext{figures/16_equilibrium-pn-junction/fig_16_01.ipynb}
@@ -254,10 +304,17 @@ The $1/3$ exponent distinguishes graded from abrupt junctions.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-atlas-graded.pdf}
- \caption{Linearly graded impurity density, parabolic field, cubic potential,
- band bending, and the calculated built-in-potential trend for Si and GaAs.
- The panels cover the subjects of Figs.~9--10 in Sze--Lee Chapter~3
- \cite[Sec.~3.2.2]{szeLee2012}.\figurenotebookmark}
+ \caption{Calculated linearly graded junction electrostatics at
+ $T=300\,\mathrm K$.  The representative Si junction uses
+ $a=10^{20}\,\mathrm{cm^{-4}}$, $n_i=10^{10}\,\mathrm{cm^{-3}}$, and
+ $\varepsilon_s=11.7\varepsilon_0$; its width and built-in voltage are solved
+ self-consistently before evaluating charge, field, potential, and band shift.
+ The final panel repeats the calculation versus $a$ for Si and GaAs, using
+ $n_i=10^{10}$ and $2\times10^6\,\mathrm{cm^{-3}}$ and relative
+ permittivities $11.7$ and $12.9$, respectively.  The calculated field
+ vanishes at both depletion edges and its integral reproduces the solved
+ built-in voltage.  See Sze--Lee Chapter~3, Sec.~3.2.2
+ \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-atlas-graded}
 \end{figure}
 \figurenotebooktext{figures/16_equilibrium-pn-junction/fig_16_01.ipynb}
@@ -284,19 +341,22 @@ $n-p=N_D-N_A$:
  =V_T\operatorname{asinh}\!\left(\frac{N_D-N_A}{2n_i}\right).
  \label{eq:pn-neutral-boundary-potential}
 \end{equation}
-A damped nonlinear root solve produces the smooth charge transition omitted by
-the depletion model.  The potential drop and integrated charge remain the
-strong validation quantities.
+A nonlinear finite-difference root solve produces the smooth charge transition
+omitted by the depletion model.  The potential drop, nonlinear residual,
+Gauss-law consistency, and normalized net-charge imbalance provide independent
+validation quantities.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/junction-equilibrium-depletion.pdf}
- \caption{Abrupt-junction depletion charge, electric field, and potential,
- compared with a nonlinear finite-difference Poisson--Boltzmann solution.  The
- depletion model captures the integrated electrostatics while replacing smooth
- mobile-carrier transition layers by sharp boundaries; these are the
- electrostatic subjects of Figs.~6--7 in Sze--Lee Chapter~3
- \cite[Sec.~3.2.1]{szeLee2012}.\figurenotebookmark}
+ \caption{Panel-by-panel comparison of abrupt depletion and nonlinear
+ Poisson--Boltzmann charge, field, and potential for
+ $N_A=5\times10^{16}\,\mathrm{cm^{-3}}$,
+ $N_D=10^{16}\,\mathrm{cm^{-3}}$, $n_i=10^{10}\,\mathrm{cm^{-3}}$,
+ $T=300\,\mathrm K$, and $\varepsilon_s=11.7\varepsilon_0$.  The depletion
+ model preserves the integrated electrostatics while replacing mobile-carrier
+ transition layers by sharp boundaries.  See Sze--Lee Chapter~3, Sec.~3.2.1
+ \cite{szeLee2012}.\figurenotebookmark}
  \label{fig:junction-equilibrium-depletion}
 \end{figure}
 \figurenotebooktext{figures/16_equilibrium-pn-junction/fig_16_01.ipynb}
@@ -305,15 +365,22 @@ strong validation quantities.
 For $N_A=5\times10^{22}\,\mathrm{m^{-3}}$,
 $N_D=10^{22}\,\mathrm{m^{-3}}$, $n_i=10^{16}\,\mathrm{m^{-3}}$, and
 $T=300\,\mathrm K$, \cref{eq:pn-built-in-potential} gives
-$V_{\mathrm{bi}}=0.756\,\mathrm V$.  The finite-difference boundary-potential
-difference agrees with this value, its normalized nonlinear residual is below
-$10^{-10}$, and the depletion charges satisfy $N_Ax_p=N_Dx_n$.
+$V_{\mathrm{bi}}=0.756\,\mathrm V$.  At zero applied bias the depletion model
+gives $W=0.3425\,\mu\mathrm{m}$,
+$x_p=0.0571\,\mu\mathrm{m}$,
+$x_n=0.2854\,\mu\mathrm{m}$, and
+$E_m=4.41\times10^6\,\mathrm{V\,m^{-1}}$.  The finite-difference
+boundary-potential difference agrees with $V_{\mathrm{bi}}$, its normalized
+nonlinear residual is below $10^{-10}$, its normalized net-charge imbalance is
+below $10^{-4}$, and the depletion charges satisfy $N_Ax_p=N_Dx_n$.
 \end{modelcheck}
 
 \begin{boundarybox}
-The present equations assume nondegenerate Boltzmann statistics, complete
-ionization, uniform permittivity, one-dimensional geometry, and no interface
-charge.  Heavy doping requires Fermi--Dirac statistics and band-gap narrowing.
+The closed-form depletion expressions and the numerical example assume
+nondegenerate Boltzmann statistics, complete ionization, uniform permittivity,
+one-dimensional geometry, and no interface charge.  The exact charge-density
+statement in \cref{eq:pn-exact-charge-density} can instead retain incomplete
+ionization.  Heavy doping requires Fermi--Dirac statistics and band-gap narrowing.
 Nanometer junctions can require quantum confinement and tunneling.  Junction
 curvature requires two- or three-dimensional Poisson electrostatics.
 \end{boundarybox}

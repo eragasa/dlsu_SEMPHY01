@@ -26,8 +26,8 @@ junctions
     Depletion electrostatics, capacitance profiling, minority diffusion,
     transient charge storage, avalanche breakdown, and heterojunction offsets.
 junction_atlas
-    Original equation-generated schematics covering the physical subjects of
-    the Sze--Lee Chapter 3 figure sequence.
+    Equation-driven physical plots plus explicitly representative circuit and
+    mechanism diagrams for the Sze--Lee Chapter 3 figure sequence.
 device_prediction
     Equilibrium-state transfer, generalized Einstein, ionized depletion, and
     uncertainty relations for the integrated LA1-to-LA2 prediction chain.

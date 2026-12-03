@@ -208,7 +208,8 @@ def solve_poisson_boltzmann_junction(
     -------
     dict
         Position, electrostatic potential, field, mobile densities, charge
-        density, and nonlinear residual.
+        density, nonlinear residual, integrated charge, normalized charge
+        imbalance, and discrete Gauss-law error.
 
     Raises
     ------
@@ -289,6 +290,11 @@ def solve_poisson_boltzmann_junction(
     hole = intrinsic_m3 * np.exp(-reduced)
     charge = Q * (hole - electron + net_doping)
     field = -np.gradient(potential, position, edge_order=2)
+    integrated_charge = float(np.trapezoid(charge, position))
+    absolute_charge = float(np.trapezoid(np.abs(charge), position))
+    relative_charge_imbalance = abs(integrated_charge) / absolute_charge
+    gauss_charge = permittivity_f_m * (field[-1] - field[0])
+    relative_gauss_law_error = abs(integrated_charge - gauss_charge) / absolute_charge
     return {
         "position_m": position,
         "potential_v": potential,
@@ -297,6 +303,9 @@ def solve_poisson_boltzmann_junction(
         "hole_m3": hole,
         "charge_c_m3": charge,
         "maximum_residual": maximum_residual,
+        "integrated_charge_c_m2": integrated_charge,
+        "relative_charge_imbalance": relative_charge_imbalance,
+        "relative_gauss_law_error": relative_gauss_law_error,
     }
 
 
@@ -757,15 +766,34 @@ def equilibrium_junction_figure() -> None:
     numerical = solve_poisson_boltzmann_junction(acceptor, donor, intrinsic, 300.0, permittivity)
     figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.3), layout="constrained")
     x_dep = np.asarray(depletion["position_m"]) * 1.0e6
-    axes[0].plot(x_dep, np.asarray(depletion["charge_c_m3"]) / 1.0e3)
-    axes[0].set(xlabel="position (µm)", ylabel=r"charge ($10^3$ C m$^{-3}$)", title="Depletion charge")
+    x_num_m = np.asarray(numerical["position_m"])
+    x_num = x_num_m * 1.0e6
+    depletion_charge = np.zeros_like(x_num_m)
+    p_width = float(depletion["p_width_m"])
+    n_width = float(depletion["n_width_m"])
+    depletion_charge[(x_num_m >= -p_width) & (x_num_m < 0.0)] = -Q * acceptor
+    depletion_charge[(x_num_m >= 0.0) & (x_num_m <= n_width)] = Q * donor
+    axes[0].step(
+        x_num,
+        depletion_charge / 1.0e3,
+        where="mid",
+        label="depletion",
+    )
+    axes[0].plot(
+        x_num,
+        np.asarray(numerical["charge_c_m3"]) / 1.0e3,
+        "--",
+        label="Poisson--Boltzmann",
+    )
+    axes[0].set(xlabel="position (µm)", ylabel=r"charge ($10^3$ C m$^{-3}$)", title="Space charge")
+    axes[0].legend(fontsize=7)
     axes[1].plot(x_dep, np.asarray(depletion["field_v_m"]) / 1.0e5, label="depletion")
-    axes[1].plot(np.asarray(numerical["position_m"]) * 1.0e6, np.asarray(numerical["field_v_m"]) / 1.0e5, "--", label="Poisson--Boltzmann")
+    axes[1].plot(x_num, np.asarray(numerical["field_v_m"]) / 1.0e5, "--", label="Poisson--Boltzmann")
     axes[1].set(xlabel="position (µm)", ylabel=r"field ($10^5$ V m$^{-1}$)", title="Junction field")
     axes[1].legend(fontsize=7)
     axes[2].plot(x_dep, np.asarray(depletion["potential_v"]), label="depletion")
     shifted = np.asarray(numerical["potential_v"]) - np.asarray(numerical["potential_v"])[0]
-    axes[2].plot(np.asarray(numerical["position_m"]) * 1.0e6, shifted, "--", label="Poisson--Boltzmann")
+    axes[2].plot(x_num, shifted, "--", label="Poisson--Boltzmann")
     axes[2].set(xlabel="position (µm)", ylabel="potential (V)", title="Built-in potential")
     axes[2].legend(fontsize=7)
     for axis in axes:
