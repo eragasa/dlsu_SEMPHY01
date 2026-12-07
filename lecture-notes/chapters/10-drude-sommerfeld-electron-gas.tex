@@ -70,9 +70,14 @@ Diffusion and field-driven mobility contain the same momentum-relaxation time.
   \centering
   \includegraphics[width=\textwidth]
     {figures/08_brownian-motion-diffusion/lab-04-langevin-maxwell-boltzmann-drude.pdf}
-  \caption{One Langevin model produces Maxwell--Boltzmann velocity statistics,
-  the ballistic-to-diffusive crossover, field-induced Drude drift, and the
-  frequency-dependent conductivity.\figurenotebookmark}
+  \caption{Seeded Langevin--Drude calculation at $T=300\,\mathrm K$ with
+  $m^*=0.26m_0$, $\tau=0.20\,\mathrm{ps}$,
+  $n=10^{21}\,\mathrm{m^{-3}}$, $E=2\times10^5\,\mathrm{V\,m^{-1}}$, and
+  40,000 particles.  The simulation recovers equipartition, the analytic
+  velocity correlation and mean-square displacement, Einstein diffusion,
+  steady Drude conductivity, and $\sigma(\omega)=\sigma_0/(1-i\omega\tau)$
+  within the stated Monte Carlo tolerances.  See Kittel
+  \cite[Chap.~6]{kittel2005}.\figurenotebookmark}
   \label{fig:thermal-gas-langevin-drude}
 \end{figure}
 \footnotetext{\textit{Student reproduction notebook:}

@@ -725,6 +725,86 @@ def saturation_velocity_model(
     return mobility_m2_v_s * field / (1.0 + reduced**exponent) ** (1.0 / exponent)
 
 
+def two_valley_hot_electron_velocity(
+    field_v_m: np.ndarray | float,
+    lattice_temperature_k: float,
+    energy_relaxation_time_s: float,
+    valley_separation_ev: float,
+    lower_valley_degeneracy: float,
+    upper_valley_degeneracy: float,
+    lower_dos_mass_m0: float,
+    upper_dos_mass_m0: float,
+    lower_mobility_m2_v_s: float,
+    upper_mobility_m2_v_s: float,
+    lower_saturation_velocity_m_s: float,
+    upper_saturation_velocity_m_s: float,
+) -> dict[str, np.ndarray]:
+    """Calculate a reduced two-valley hot-electron drift model.
+
+    The electron temperature follows the steady energy-balance approximation
+    ``(3/2) k_B (T_e-T_L)/tau_E = q mu_Gamma E^2``.  Boltzmann populations of
+    the lower and upper valleys include their degeneracies and density-of-
+    states masses.  The total drift speed is the population-weighted sum of
+    velocity-saturation laws for the two valleys.
+
+    Parameters use SI units except valley separation in eV and DOS masses in
+    units of the free-electron mass.  This compact local-equilibrium model is
+    intended to expose the transferred-electron mechanism; it is not a
+    replacement for an energy-balance or Monte Carlo transport calculation.
+    """
+    field = np.asarray(field_v_m, dtype=float)
+    positive_parameters = (
+        lattice_temperature_k,
+        energy_relaxation_time_s,
+        valley_separation_ev,
+        lower_valley_degeneracy,
+        upper_valley_degeneracy,
+        lower_dos_mass_m0,
+        upper_dos_mass_m0,
+        lower_mobility_m2_v_s,
+        upper_mobility_m2_v_s,
+        lower_saturation_velocity_m_s,
+        upper_saturation_velocity_m_s,
+    )
+    if np.any(field < 0.0) or min(positive_parameters) <= 0.0:
+        raise ValueError("field must be nonnegative and model parameters positive")
+    electron_temperature = lattice_temperature_k + (
+        2.0
+        * Q
+        * lower_mobility_m2_v_s
+        * energy_relaxation_time_s
+        * field**2
+        / (3.0 * K_B)
+    )
+    population_ratio = (
+        upper_valley_degeneracy
+        / lower_valley_degeneracy
+        * (upper_dos_mass_m0 / lower_dos_mass_m0) ** 1.5
+        * np.exp(-valley_separation_ev * Q / (K_B * electron_temperature))
+    )
+    upper_fraction = population_ratio / (1.0 + population_ratio)
+    lower_velocity = saturation_velocity_model(
+        field,
+        lower_mobility_m2_v_s,
+        lower_saturation_velocity_m_s,
+        2.0,
+    )
+    upper_velocity = saturation_velocity_model(
+        field,
+        upper_mobility_m2_v_s,
+        upper_saturation_velocity_m_s,
+        1.0,
+    )
+    velocity = (1.0 - upper_fraction) * lower_velocity + upper_fraction * upper_velocity
+    return {
+        "velocity_m_s": velocity,
+        "upper_fraction": upper_fraction,
+        "electron_temperature_k": electron_temperature,
+        "lower_velocity_m_s": lower_velocity,
+        "upper_velocity_m_s": upper_velocity,
+    }
+
+
 def ionization_rate(
     field_v_m: np.ndarray | float,
     prefactor_m1: float,
@@ -1732,15 +1812,34 @@ def high_field_figure() -> None:
     axes[0].legend()
     axes[0].grid(alpha=0.2, which="both")
 
-    # Transfer into a low-mobility satellite valley creates a falling branch.
-    gaas_field = np.logspace(3.0, 7.2, 700)
-    transfer_fraction = 1.0 / (1.0 + np.exp(-(np.log10(gaas_field) - 5.65) / 0.12))
-    low_valley = saturation_velocity_model(gaas_field, 0.85, 2.1e5, 2.0)
-    satellite = saturation_velocity_model(gaas_field, 0.08, 0.85e5, 1.0)
-    gaas_velocity = (1.0 - transfer_fraction) * low_valley + transfer_fraction * satellite
+    # A two-valley hot-electron balance transfers carriers from the light,
+    # high-mobility Gamma valley into the heavier L valleys.
+    gaas_field = np.logspace(3.0, 6.12, 700)
+    transferred = two_valley_hot_electron_velocity(
+        gaas_field,
+        lattice_temperature_k=300.0,
+        energy_relaxation_time_s=0.20e-12,
+        valley_separation_ev=0.29,
+        lower_valley_degeneracy=1.0,
+        upper_valley_degeneracy=4.0,
+        lower_dos_mass_m0=0.067,
+        upper_dos_mass_m0=0.56,
+        lower_mobility_m2_v_s=0.85,
+        upper_mobility_m2_v_s=0.08,
+        lower_saturation_velocity_m_s=2.1e5,
+        upper_saturation_velocity_m_s=0.85e5,
+    )
+    gaas_velocity = transferred["velocity_m_s"]
     axes[1].loglog(gaas_field, gaas_velocity)
-    axes[1].axvspan(3.5e5, 1.4e6, alpha=0.15, label="negative differential mobility")
-    axes[1].set(xlabel=r"field (V m$^{-1}$)", ylabel=r"drift speed (m s$^{-1}$)", title="Transferred-electron effect")
+    negative_slope = np.gradient(gaas_velocity, gaas_field) < 0.0
+    if np.any(negative_slope):
+        axes[1].axvspan(
+            gaas_field[negative_slope][0],
+            gaas_field[negative_slope][-1],
+            alpha=0.15,
+            label="calculated negative differential mobility",
+        )
+    axes[1].set(xlabel=r"field (V m$^{-1}$)", ylabel=r"drift speed (m s$^{-1}$)", title="Two-valley GaAs energy balance")
     axes[1].legend(fontsize=7)
     axes[1].grid(alpha=0.2, which="both")
 

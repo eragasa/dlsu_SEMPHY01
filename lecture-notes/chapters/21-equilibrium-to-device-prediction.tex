@@ -316,10 +316,19 @@ leakage, lifetime, surface condition, contacts, and geometry may differ.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{figures/device-prediction-integration.pdf}
- \caption{Generalized Einstein correction, incomplete-ionization effects on
- depletion width and capacitance, energy-reference invariance of built-in
- potential, and an illustrative uncertainty ranking for ideal saturation
- current.\figurenotebookmark}
+ \caption{Calculated integration checks at $T=300\,\mathrm K$.  The Einstein
+ factor evaluates $F_{1/2}/F_{-1/2}$ for $-8\leq\eta\leq8$; depletion ratios
+ use ionized fractions $0.1$--$1$; the built-in-voltage test uses
+ $n_n=10^{22}$, $p_p=10^{23}$, and $n_i=10^{16}\,\mathrm{m^{-3}}$ and is
+ invariant under common energy shifts.  The final panel propagates controlled
+ perturbations through a Si long-base diffusion model with
+ $E_g=1.12\,\mathrm{eV}$, $N_C=2.8\times10^{25}$,
+ $N_V=1.04\times10^{25}\,\mathrm{m^{-3}}$,
+ $N_A=10^{23}$, $N_D=10^{22}\,\mathrm{m^{-3}}$,
+ $\mu_n=0.135$, $\mu_p=0.048\,\mathrm{m^2\,V^{-1}\,s^{-1}}$, and
+ $\tau=1\,\mu\mathrm s$.  These are declared sensitivity increments, not
+ evidence-based uncertainty intervals.  See Sze--Lee
+ \cite[Chaps.~1--3]{szeLee2012}.\figurenotebookmark}
  \label{fig:device-prediction-integration}
 \end{figure}
 \figurenotebooktext{figures/21_integrated-device-prediction/fig_21_01.ipynb}

@@ -144,10 +144,12 @@ size \cite{higham2001,kloedenPlaten1992}.
   \centering
   \includegraphics[width=\textwidth]
     {figures/08_brownian-motion-diffusion/06-euler-maruyama-drift-diffusion.pdf}
-  \caption{Euler--Maruyama simulations of drift--diffusion in one, two, and
-  three dimensions.  Individual paths fluctuate around the ensemble drift,
-  while the centered covariance grows according to the prescribed diffusion
-  tensor.\figurenotebookmark}
+  \caption{Seeded Euler--Maruyama simulations in one, two, and three
+  nondimensional spatial coordinates, using $D=0.45$, $\Delta t=0.01$, 800
+  steps, 12,000 paths, and drift components $(0.35,-0.20,0.12)$.  Recovered
+  means agree with $\bm b t$, covariance agrees with $2DtI$, and fitted
+  diffusivities are within $4\%$ of the input.  See Higham and Kloeden--Platen
+  \cite{higham2001,kloedenPlaten1992}.\figurenotebookmark}
   \label{fig:transport-euler-maruyama}
 \end{figure}
 \footnotetext{\textit{Student reproduction notebook:}
@@ -355,10 +357,11 @@ boundaries remove probability from the modeled domain.
   \centering
   \includegraphics[width=\textwidth]
     {figures/08_brownian-motion-diffusion/lab-03-matrix-diffusion-exponential-evolution.pdf}
-  \caption{Matrix representation of periodic diffusion.  The Laplacian
-  spectrum is nonpositive, nonuniform modes decay exponentially, the constant
-  mode is conserved, and the face flux follows from the discrete
-  gradient.\figurenotebookmark}
+  \caption{Periodic finite-volume diffusion on a nondimensional length-10
+  domain with 64 cells and $D=0.80$, evolved by $\exp(DLt)$.  The spectrum is
+  nonpositive, the constant mode is conserved, flux and Laplacian forms agree,
+  integral drift is below $3.2\times10^{-14}$, and the semigroup error is
+  $1.1\times10^{-15}$.  See Higham \cite{higham2001}.\figurenotebookmark}
   \label{fig:transport-matrix-exponential}
 \end{figure}
 \footnotetext{\textit{Student reproduction notebook:}

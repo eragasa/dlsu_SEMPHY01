@@ -247,7 +247,7 @@ def fermi_boltzmann_comparison() -> None:
 
 
 def states_occupation_population() -> None:
-    """Separate available states, occupation, and carrier spectral density.
+    """Separate silicon states, occupation, and carrier spectral density.
 
     Returns
     -------
@@ -256,75 +256,85 @@ def states_occupation_population() -> None:
 
     Notes
     -----
-    Square-root valence and conduction densities of states form an asymmetric
-    illustrative semiconductor.  A bisection solve selects the chemical
-    potential for intrinsic neutrality.  The panels then display ``g(E)``,
-    ``f(E)`` and ``1-f(E)``, and the products ``g_c f`` and ``g_v(1-f)`` whose
-    integrals are the electron and hole populations.  An assertion verifies
-    equality of those integrals to relative tolerance ``1e-12``.
+    The calculation uses a 300 K nondegenerate silicon parabolic-band model
+    with ``E_g=1.12 eV``, ``N_C=2.8e19 cm^-3``, and
+    ``N_V=1.04e19 cm^-3``.  The square-root DOS prefactors are normalized so
+    their Boltzmann integrals reproduce the declared effective densities of
+    states.  Bisection then finds the Fermi level for exact numerical
+    electron--hole neutrality on the displayed energy grid.
     """
-    ev = -0.55
-    ec = 0.55
-    energy = np.linspace(-1.05, 1.05, 1600)
-    thermal_energy = 0.10
+    temperature = 300.0
+    thermal_energy = 8.617333262145e-5 * temperature
+    ev, ec = 0.0, 1.12
+    conduction_effective_dos = 2.8e19
+    valence_effective_dos = 1.04e19
+    energy = np.linspace(ev - 0.30, ec + 0.30, 2401)
+    dos_normalization = 2.0 / (np.sqrt(np.pi) * thermal_energy**1.5)
+    conduction_dos = (
+        conduction_effective_dos
+        * dos_normalization
+        * np.sqrt(np.clip(energy - ec, 0.0, None))
+    )
+    valence_dos = (
+        valence_effective_dos
+        * dos_normalization
+        * np.sqrt(np.clip(ev - energy, 0.0, None))
+    )
 
-    conduction_dos = np.sqrt(np.clip(energy - ec, 0.0, None))
-    valence_dos = 1.15 * np.sqrt(np.clip(ev - energy, 0.0, None))
-
-    # Solve intrinsic neutrality for the deliberately asymmetric DOS model.
-    lower_mu = ev
-    upper_mu = ec
-    for _ in range(100):
+    lower_mu, upper_mu = ev, ec
+    for _ in range(120):
         trial_mu = 0.5 * (lower_mu + upper_mu)
         trial_occupation = 1.0 / (
-            1.0 + np.exp((energy - trial_mu) / thermal_energy)
+            1.0 + np.exp(np.clip((energy - trial_mu) / thermal_energy, -700.0, 700.0))
         )
-        electron_count = np.trapezoid(
-            conduction_dos * trial_occupation, energy
+        trial_empty = 1.0 / (
+            1.0 + np.exp(np.clip((trial_mu - energy) / thermal_energy, -700.0, 700.0))
         )
-        hole_count = np.trapezoid(
-            valence_dos * (1.0 - trial_occupation), energy
-        )
+        electron_count = np.trapezoid(conduction_dos * trial_occupation, energy)
+        hole_count = np.trapezoid(valence_dos * trial_empty, energy)
         if electron_count > hole_count:
             upper_mu = trial_mu
         else:
             lower_mu = trial_mu
     chemical_potential = 0.5 * (lower_mu + upper_mu)
     occupation = 1.0 / (
-        1.0 + np.exp((energy - chemical_potential) / thermal_energy)
+        1.0
+        + np.exp(np.clip((energy - chemical_potential) / thermal_energy, -700.0, 700.0))
+    )
+    empty = 1.0 / (
+        1.0
+        + np.exp(np.clip((chemical_potential - energy) / thermal_energy, -700.0, 700.0))
     )
     electrons = conduction_dos * occupation
-    holes = valence_dos * (1.0 - occupation)
-    assert np.isclose(
-        np.trapezoid(electrons, energy),
-        np.trapezoid(holes, energy),
-        rtol=1.0e-12,
-    )
+    holes = valence_dos * empty
+    electron_count = np.trapezoid(electrons, energy)
+    hole_count = np.trapezoid(holes, energy)
+    assert np.isclose(electron_count, hole_count, rtol=1.0e-10)
 
     fig, axes = plt.subplots(
         1, 3, figsize=(9.2, 3.4), sharey=True, layout="constrained"
     )
-
-    axes[0].plot(conduction_dos, energy, color="#1f77b4", label=r"$g_c(E)$")
-    axes[0].plot(valence_dos, energy, color="#d62728", label=r"$g_v(E)$")
-    axes[0].set_xlabel("density of states (arb. units)")
-    axes[0].set_ylabel("energy")
+    axes[0].plot(conduction_dos / 1.0e21, energy, color="#1f77b4", label=r"$g_c(E)$")
+    axes[0].plot(valence_dos / 1.0e21, energy, color="#d62728", label=r"$g_v(E)$")
+    axes[0].set_xlabel(r"DOS ($10^{21}$ cm$^{-3}$ eV$^{-1}$)")
+    axes[0].set_ylabel(r"energy above $E_V$ (eV)")
     axes[0].set_title("available states")
     axes[0].legend(loc="center right", frameon=False)
 
     axes[1].plot(occupation, energy, color="#2ca02c", label=r"$f(E)$")
-    axes[1].plot(1.0 - occupation, energy, color="#9467bd", label=r"$1-f(E)$")
+    axes[1].plot(empty, energy, color="#9467bd", label=r"$1-f(E)$")
     axes[1].axvline(0.5, color="0.75", lw=0.8)
     axes[1].set_xlim(-0.02, 1.02)
     axes[1].set_xlabel("probability")
     axes[1].set_title("occupation")
     axes[1].legend(loc="center right", frameon=False)
 
-    axes[2].plot(electrons, energy, color="#1f77b4", label=r"$g_cf$")
-    axes[2].fill_betweenx(energy, 0.0, electrons, color="#1f77b4", alpha=0.22)
-    axes[2].plot(holes, energy, color="#d62728", label=r"$g_v(1-f)$")
-    axes[2].fill_betweenx(energy, 0.0, holes, color="#d62728", alpha=0.22)
-    axes[2].set_xlabel("carrier spectral density (arb. units)")
+    population_scale = 1.0e11
+    axes[2].plot(electrons / population_scale, energy, color="#1f77b4", label=r"$g_cf$")
+    axes[2].fill_betweenx(energy, 0.0, electrons / population_scale, color="#1f77b4", alpha=0.22)
+    axes[2].plot(holes / population_scale, energy, color="#d62728", label=r"$g_v(1-f)$")
+    axes[2].fill_betweenx(energy, 0.0, holes / population_scale, color="#d62728", alpha=0.22)
+    axes[2].set_xlabel(r"spectral density ($10^{11}$ cm$^{-3}$ eV$^{-1}$)")
     axes[2].set_title("populations")
     axes[2].legend(loc="center right", frameon=False)
 
@@ -336,35 +346,17 @@ def states_occupation_population() -> None:
         axis.grid(alpha=0.15)
 
     y_axis_transform = axes[2].get_yaxis_transform()
-    axes[2].text(
-        0.98,
-        ec + 0.03,
-        r"$E_C$",
-        ha="right",
-        va="bottom",
-        transform=y_axis_transform,
+    axes[2].text(0.98, ec + 0.03, r"$E_C$", ha="right", va="bottom", transform=y_axis_transform)
+    axes[2].text(0.98, ev - 0.03, r"$E_V$", ha="right", va="top", transform=y_axis_transform)
+    axes[2].text(0.98, chemical_potential + 0.03, r"$\mu_i$", ha="right", transform=y_axis_transform)
+    fig.suptitle(
+        fr"Intrinsic Si at {temperature:.0f} K: $n=p={electron_count:.2e}$ cm$^{{-3}}$"
     )
-    axes[2].text(
-        0.98,
-        ev - 0.03,
-        r"$E_V$",
-        ha="right",
-        va="top",
-        transform=y_axis_transform,
-    )
-    axes[2].text(
-        0.98,
-        chemical_potential + 0.03,
-        r"$\mu_i$",
-        ha="right",
-        transform=y_axis_transform,
-    )
-    fig.suptitle("Intrinsic semiconductor: states, occupation, and carriers")
     save(fig, "intrinsic-states-occupation.pdf")
 
 
 def intrinsic_temperature_dependence() -> None:
-    """Evaluate an illustrative intrinsic-silicon temperature model.
+    """Evaluate a parameterized intrinsic-silicon temperature model.
 
     Returns
     -------
@@ -377,13 +369,13 @@ def intrinsic_temperature_dependence() -> None:
     states, and the nondegenerate intrinsic relation
     ``n_i = sqrt(N_c N_v) exp[-E_g/(2 k_B T)]``.  The second panel displays the
     mass-asymmetry shift of the intrinsic chemical potential away from midgap.
-    Numerical parameters are the fixed illustrative values stated in the
+    Numerical parameters are the fixed literature-based values stated in the
     manuscript caption, not a fitted data product.
     """
     kb_ev = 8.617333262145e-5
     temperature = np.linspace(200.0, 600.0, 401)
 
-    # Illustrative silicon parameters following the conventions discussed in
+    # Silicon parameters following the conventions discussed in
     # the chapter. They are displayed in the figure caption, not hidden.
     eg0_ev = 1.169
     alpha_ev_per_k = 4.9e-4
@@ -414,7 +406,7 @@ def intrinsic_temperature_dependence() -> None:
     axes[1].set_title("intrinsic chemical-potential shift")
     axes[1].grid(alpha=0.2)
 
-    fig.suptitle("Illustrative parabolic-band silicon model")
+    fig.suptitle("Parameterized parabolic-band silicon model")
     save(fig, "intrinsic-temperature-dependence.pdf")
 
 
@@ -618,7 +610,7 @@ def extrinsic_temperature_regimes() -> None:
     axis.set_ylim(1.0e7, 1.0e19)
     axis.set_xlabel(r"$1000/T$ (K$^{-1}$)")
     axis.set_ylabel(r"concentration (cm$^{-3}$)")
-    axis.set_title("Illustrative donor-doped temperature regimes")
+    axis.set_title("Calculated donor-doped temperature regimes")
     axis.legend(frameon=False, ncol=5, loc="lower left")
     axis.grid(alpha=0.2, which="both")
     save(fig, "extrinsic-temperature-regimes.pdf")

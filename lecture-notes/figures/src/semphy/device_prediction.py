@@ -3,7 +3,7 @@
 This module supports Chapter 21 of the SEMPHY01 notes.  It makes the data
 contract between equilibrium carrier statistics and device prediction explicit,
 including the generalized Einstein relation, chemical-potential built-in
-voltage, ionized-dopant depletion charge, and uncertainty ranking.
+voltage, ionized-dopant depletion charge, and controlled parameter sensitivity.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from scipy.constants import elementary_charge as Q
 from scipy.integrate import quad
 from scipy.special import expit, gamma
 
-from .junctions import FIGURE_DIR
+from .junctions import FIGURE_DIR, ideal_diffusion_saturation_current_density
 
 mpl.rcParams.update(
     {
@@ -270,12 +270,46 @@ def integrated_prediction_figure() -> None:
     )
     axes[1, 0].legend()
 
-    labels = [r"$E_g\pm10$ meV", r"$\mu\pm10\%$", r"$\tau\pm50\%$", r"$N\pm5\%$"]
-    changes = [100.0 * 0.010 / thermal_voltage, 5.0, 25.0, 5.0]
-    axes[1, 1].barh(labels, changes, color=["#b23a48", "#1769aa", "#237a57", "#d97706"])
+    acceptor, donor = 1.0e23, 1.0e22
+    conduction_dos, valence_dos = 2.8e25, 1.04e25
+    band_gap = 1.12
+    electron_mobility, hole_mobility = 0.135, 0.048
+    lifetime = 1.0e-6
+
+    def saturation_current(
+        gap_ev: float,
+        mobility_scale: float = 1.0,
+        lifetime_scale: float = 1.0,
+        doping_scale: float = 1.0,
+    ) -> float:
+        intrinsic_density = np.sqrt(conduction_dos * valence_dos) * np.exp(
+            -gap_ev / (2.0 * thermal_voltage)
+        )
+        return ideal_diffusion_saturation_current_density(
+            acceptor * doping_scale,
+            donor * doping_scale,
+            intrinsic_density,
+            electron_mobility * mobility_scale * thermal_voltage,
+            hole_mobility * mobility_scale * thermal_voltage,
+            lifetime * lifetime_scale,
+            lifetime * lifetime_scale,
+        )
+
+    baseline = saturation_current(band_gap)
+    perturbations = (
+        (r"$E_g+10$ meV", saturation_current(band_gap + 0.010)),
+        (r"$\mu_n,\mu_p+10\%$", saturation_current(band_gap, mobility_scale=1.10)),
+        (r"$\tau_n,\tau_p+50\%$", saturation_current(band_gap, lifetime_scale=1.50)),
+        (r"$N_A,N_D+5\%$", saturation_current(band_gap, doping_scale=1.05)),
+    )
+    labels = [label for label, _ in perturbations]
+    changes = [100.0 * (value / baseline - 1.0) for _, value in perturbations]
+    colors = ["#b23a48" if change < 0.0 else "#1769aa" for change in changes]
+    axes[1, 1].barh(labels, changes, color=colors)
+    axes[1, 1].axvline(0.0, color="black", linewidth=0.7)
     axes[1, 1].set(
-        xlabel="approximate magnitude of relative change in ideal $J_s$ (%)",
-        title="Declared uncertainties produce unequal effects",
+        xlabel=r"calculated change in ideal $J_s$ (\%)",
+        title="Controlled parameter perturbations",
     )
 
     for axis in axes.flat:

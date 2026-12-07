@@ -368,11 +368,12 @@ Including the fact that no conduction states occur below $\Ec$ gives
   \centering
   \includegraphics[width=0.90\textwidth]
     {figures/intrinsic-kspace-state-counting.pdf}
-  \caption{A finite periodic cell supplies discrete wave vectors.  Counting
-  points inside the constant-energy ellipsoid gives an integrated count
-  proportional to $\varepsilon^{3/2}$; differentiation produces the familiar
-  three-dimensional square-root density of states.  Only a two-dimensional
-  cross-section of the ellipsoid is drawn.\figurenotebookmark}
+  \caption{State counting on a $19\times17$ reciprocal-space grid inside the
+  normalized ellipse $(q_1/2.1)^2+(q_2/1.15)^2\leq1$, followed by the exact 3D
+  parabolic laws $\mathcal N\propto\varepsilon^{3/2}$ and
+  $g\propto\varepsilon^{1/2}$.  The ellipse is a dimensionless cross-section,
+  not a fitted material valley.  See Rudan \cite[Chap.~2]{rudan2015}.
+  \figurenotebookmark}
   \label{fig:intrinsic-kspace-state-counting}
 \end{figure}
 \figurenotebooktext{figures/06_intrinsic-semiconductor/fig_06_02.ipynb}
@@ -480,10 +481,13 @@ Their areas are the carrier concentrations.
   \centering
   \includegraphics[width=0.96\textwidth]
     {figures/intrinsic-states-occupation.pdf}
-  \caption{Available states, occupation probabilities, and carrier spectral
-  densities are distinct quantities.  The gray interval is the forbidden gap,
-  where the density of states is zero.  The unequal model prefactors illustrate
-  that intrinsic neutrality requires equal areas, not mirror-symmetric curves.\figurenotebookmark}
+  \caption{Calculated intrinsic-Si states, Fermi--Dirac occupation, and carrier
+  spectral densities at $T=300\,\mathrm K$, using $E_g=1.12\,\mathrm{eV}$,
+  $N_C=2.8\times10^{19}\,\mathrm{cm^{-3}}$, and
+  $N_V=1.04\times10^{19}\,\mathrm{cm^{-3}}$.  The parabolic-DOS prefactors
+  reproduce the stated effective densities, and a bisection solve enforces
+  equal electron and hole integrals to relative tolerance $10^{-10}$.  See
+  Sze--Lee \cite[Sec.~1.5]{szeLee2012}.\figurenotebookmark}
   \label{fig:intrinsic-states-occupation}
 \end{figure}
 \figurenotebooktext{figures/06_intrinsic-semiconductor/fig_06_03.ipynb}
@@ -642,9 +646,10 @@ Therefore
   \centering
   \includegraphics[width=0.88\textwidth]
     {figures/intrinsic-fermi-boltzmann.pdf}
-  \caption{Exact Fermi--Dirac occupation and its Boltzmann-tail approximation.
-  The right panel makes the approximation error explicit instead of treating
-  ``several $\kb T$'' as an unexamined rule.\figurenotebookmark}
+  \caption{Exact dimensionless Fermi--Dirac occupation and its Boltzmann tail
+  over $-6\leq(E-\mu)/(k_BT)\leq8$.  The relative overestimate is exactly
+  $\exp[-(E-\mu)/(k_BT)]$ and equals $e^{-3}=4.98\%$ at three thermal energies.
+  See Sze--Ng \cite[Sec.~1.4]{szeNg2007}.\figurenotebookmark}
   \label{fig:intrinsic-fermi-boltzmann}
 \end{figure}
 \figurenotebooktext{figures/06_intrinsic-semiconductor/fig_06_04.ipynb}
@@ -816,7 +821,7 @@ new and old values.
   \centering
   \includegraphics[width=0.90\textwidth]
     {figures/intrinsic-temperature-dependence.pdf}
-  \caption{Illustrative silicon parabolic-band calculation using
+  \caption{Parameterized silicon parabolic-band calculation using
   $\Eg(0)=\SI{1.169}{\electronvolt}$,
   $\alpha=\SI{4.9e-4}{\electronvolt\per\kelvin}$,
   $\beta=\SI{655}{\kelvin}$,
@@ -824,8 +829,10 @@ new and old values.
   $\Nv(\SI{300}{\kelvin})=\SI{2.66e19}{\per\cubic\centi\metre}$.
   The concentration is exponentially temperature-sensitive, whereas the
   intrinsic-level displacement from midgap remains on the millielectronvolt
-  scale for these parameters.  The numbers illustrate one internally
-  consistent convention rather than immutable material constants.\figurenotebookmark}
+  scale for these parameters.  The neutrality relation $n=p$ and the analytic intrinsic-level shift are
+  evaluated throughout $200$--$600\,\mathrm K$.  Parameters follow Sze--Ng and
+  Sze--Lee \cite[Fig.~1.6]{szeNg2007}\cite[Sec.~1.5]{szeLee2012}.
+  \figurenotebookmark}
   \label{fig:intrinsic-temperature-dependence}
 \end{figure}
 \figurenotebooktext{figures/06_intrinsic-semiconductor/fig_06_05.ipynb}

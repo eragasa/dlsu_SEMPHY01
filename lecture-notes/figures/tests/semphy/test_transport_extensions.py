@@ -24,6 +24,7 @@ from semphy.transport_extensions import (
     steady_srh_profile_fd,
     transient_continuity_fd,
     two_carrier_hall_coefficient,
+    two_valley_hot_electron_velocity,
 )
 
 
@@ -248,6 +249,31 @@ def test_saturation_velocity_model_has_correct_limits() -> None:
     )
     assert velocity[0] == pytest.approx(mobility * low_field, rel=1.0e-6)
     assert velocity[1] == pytest.approx(saturation, rel=1.0e-6)
+
+
+def test_two_valley_model_transfers_population_and_has_falling_branch() -> None:
+    """Hot-electron valley transfer increases and produces negative mobility."""
+    field = np.logspace(4.0, 6.1, 300)
+    result = two_valley_hot_electron_velocity(
+        field,
+        lattice_temperature_k=300.0,
+        energy_relaxation_time_s=0.20e-12,
+        valley_separation_ev=0.29,
+        lower_valley_degeneracy=1.0,
+        upper_valley_degeneracy=4.0,
+        lower_dos_mass_m0=0.067,
+        upper_dos_mass_m0=0.56,
+        lower_mobility_m2_v_s=0.85,
+        upper_mobility_m2_v_s=0.08,
+        lower_saturation_velocity_m_s=2.1e5,
+        upper_saturation_velocity_m_s=0.85e5,
+    )
+    fraction = result["upper_fraction"]
+    velocity = result["velocity_m_s"]
+    assert np.all(np.diff(fraction) > 0.0)
+    assert fraction[-1] > 0.8
+    assert np.max(velocity) > velocity[-1]
+    assert np.any(np.gradient(velocity, field) < 0.0)
 
 
 def test_ionization_rate_increases_with_field() -> None:

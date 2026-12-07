@@ -165,9 +165,15 @@ thresholds.
   \centering
   \includegraphics[width=\textwidth]
     {figures/transport-barriers-space-charge.pdf}
-  \caption{Thermionic activation by the Boltzmann tail, tunneling through
-  finite-width barriers, and the distinct voltage scalings of constant-mobility
-  and velocity-saturated space-charge-limited current.\figurenotebookmark}
+  \caption{Calculated barrier and space-charge transport at $T=300\,\mathrm K$.
+  Thermionic populations use $\exp(-\Phi/k_BT)$ for
+  $0.05\leq\Phi\leq1.2\,\mathrm{eV}$; rectangular barriers use
+  $V_0=0.80\,\mathrm{eV}$, $m^*=0.26m_0$, and widths $0.6$, $1.0$, and
+  $1.6\,\mathrm{nm}$; the Si-like SCLC curves use
+  $\varepsilon_s=11.7\varepsilon_0$, $L=2\,\mu\mathrm m$,
+  $\mu=0.12\,\mathrm{m^2\,V^{-1}\,s^{-1}}$, and
+  $v_s=10^5\,\mathrm{m\,s^{-1}}$.  The limiting slopes are exactly $V^2$ and
+  $V$.  See Sze--Lee Chapter~2 \cite{szeLee2012}.\figurenotebookmark}
   \label{fig:transport-barriers-space-charge}
 \end{figure}
 \figurenotebooktext{figures/14_barrier-space-charge-transport/fig_14_01.ipynb}
@@ -298,10 +304,13 @@ Constant-velocity current relative error & $6.67\times10^{-11}$ & below $10^{-8}
   \centering
   \includegraphics[width=\textwidth]
     {figures/transport-barrier-sclc-numerics.pdf}
-  \caption{Convergence of open-boundary finite-difference tunneling to the exact
-  rectangular-barrier result, numerical space-charge field profiles in the
-  constant-mobility and constant-velocity limits, and recovery of their
-  quadratic and linear current--voltage laws.\figurenotebookmark}
+  \caption{Numerical validation for the same $0.80\,\mathrm{eV}$,
+  $1.0\,\mathrm{nm}$, $0.26m_0$ barrier and the same $2\,\mu\mathrm m$ Si-like
+  SCLC layer.  Open-boundary grids with 20 and 80 barrier points converge to
+  the exact transmission; 81-point field solves recover
+  $\mathcal E\propto\sqrt{x}$ and $\mathcal E\propto x$; voltage sweeps recover
+  the analytic Mott--Gurney and constant-velocity currents within the tabulated
+  errors.  See Sze--Lee Chapter~2 \cite{szeLee2012}.\figurenotebookmark}
   \label{fig:transport-barrier-sclc-numerics}
 \end{figure}
 \figurenotebooktext{figures/14_barrier-space-charge-transport/fig_14_01.ipynb}

@@ -264,9 +264,11 @@ fraction.
   \centering
   \includegraphics[width=0.88\textwidth]
     {figures/extrinsic-ionization-fractions.pdf}
-  \caption{Ionized donor and acceptor fractions using the Sze--Ng degeneracy
-  convention.  The half-ionization point is displaced from $\mu=E_D$ or
-  $\mu=E_A$ by the logarithm of the corresponding degeneracy factor.\figurenotebookmark}
+  \caption{Exact ionized fractions over
+  $-8\leq(\mu-E_{D,A})/(k_BT)\leq8$, using Sze--Ng degeneracies $g_D=2$ and
+  $g_A=4$.  The calculated half-ionization positions are
+  $(\mu-E_D)/(k_BT)=-\ln2$ and $(\mu-E_A)/(k_BT)=\ln4$.  See Sze--Ng
+  \cite[Sec.~1.5]{szeNg2007}.\figurenotebookmark}
   \label{fig:extrinsic-ionization-fractions}
 \end{figure}
 \figurenotebooktext{figures/07_extrinsic-semiconductor/fig_07_02.ipynb}
@@ -401,10 +403,12 @@ without changing formulas.
   \centering
   \includegraphics[width=0.82\textwidth]
     {figures/extrinsic-compensation.pdf}
-  \caption{Carrier populations versus net ionized doping in the complete-
-  ionization, nondegenerate model.  The transition through compensation is
-  continuous; the majority-carrier approximation fails when
-  $|N_D-N_A|$ is comparable to $n_i$.\figurenotebookmark}
+  \caption{Analytic complete-ionization carrier populations for
+  $n_i=10^{10}\,\mathrm{cm^{-3}}$ and
+  $-10^{17}\leq N_D-N_A\leq10^{17}\,\mathrm{cm^{-3}}$.  The quadratic roots
+  satisfy both $n-p=N_D-N_A$ and $np=n_i^2$ to floating-point precision and
+  recover the intrinsic and majority-carrier limits.  See Sze--Lee
+  \cite[Sec.~1.6]{szeLee2012}.\figurenotebookmark}
   \label{fig:extrinsic-compensation}
 \end{figure}
 \figurenotebooktext{figures/07_extrinsic-semiconductor/fig_07_03.ipynb}
@@ -591,13 +595,16 @@ densities of states, and the selected accuracy threshold.
   \centering
   \includegraphics[width=0.84\textwidth]
     {figures/extrinsic-temperature-regimes.pdf}
-  \caption{Illustrative donor-doped silicon calculation obtained by solving
+  \caption{Calculated donor-doped silicon response obtained by solving
   charge neutrality with partial donor ionization at every temperature.  The
   model uses $N_D=\SI{1e15}{\per\cubic\centi\metre}$,
   $E_{I,D}=\SI{45}{\milli\electronvolt}$, $g_D=2$, parabolic nondegenerate
   bands, and the same silicon gap and DOS convention used in
-  \cref{ch:intrinsic-semiconductor}.  The curves are model evidence, not a
-  substitute for a material-specific dopant dataset.\figurenotebookmark}
+  \cref{ch:intrinsic-semiconductor}.  The maximum normalized neutrality
+  residual is below $10^{-10}$.  The parameter conventions follow Sze--Ng and
+  Sze--Lee \cite[Fig.~1.6]{szeNg2007}\cite[Sec.~1.5]{szeLee2012}; the curves are
+  model evidence, not a substitute for a dopant-specific dataset.
+  \figurenotebookmark}
   \label{fig:extrinsic-temperature-regimes}
 \end{figure}
 \figurenotebooktext{figures/07_extrinsic-semiconductor/fig_07_04.ipynb}

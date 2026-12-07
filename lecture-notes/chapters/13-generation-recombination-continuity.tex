@@ -510,9 +510,17 @@ mobility, diffusivity, and lifetime.
   \centering
   \includegraphics[width=0.94\textwidth]
     {figures/transport-nonequilibrium-carriers.pdf}
-  \caption{Temporal lifetime decay, quasi-Fermi-level splitting, the energy
-  selectivity of trap-assisted recombination, and the simultaneous drift,
-  diffusion, and recombination of a minority-carrier packet.\figurenotebookmark}
+  \caption{Calculated nonequilibrium response at $T=300\,\mathrm K$ with
+  $n_i=9.65\times10^{15}\,\mathrm{m^{-3}}$ and majority density
+  $10^{22}\,\mathrm{m^{-3}}$.  The lifetime panel uses
+  $\tau=2\,\mu\mathrm s$ and $\Delta p_0=2\times10^{20}\,\mathrm{m^{-3}}$;
+  the quasi-Fermi panel varies equal pair injection from $10^{12}$ to
+  $10^{23}\,\mathrm{m^{-3}}$; the equal-capture SRH panel scans
+  $E_t-E_i=\pm0.45\,\mathrm{eV}$; and the Haynes--Shockley packet uses
+  $D=10^{-3}\,\mathrm{m^2\,s^{-1}}$, $v_d=180\,\mathrm{m\,s^{-1}}$, and
+  $\tau=180\,\mu\mathrm s$.  The packet center, variance, and integral recover
+  the analytic drift, diffusion, and lifetime laws.  See Sze--Lee Chapter~2
+  \cite{szeLee2012}.\figurenotebookmark}
   \label{fig:transport-nonequilibrium-carriers}
 \end{figure}
 \figurenotebooktext{figures/13_generation-recombination-continuity/fig_13_01.ipynb}
@@ -634,10 +642,15 @@ Charge-invariant drift & $2.32\times10^{-12}$ & below $10^{-9}$ \\
   \centering
   \includegraphics[width=\textwidth]
     {figures/transport-continuity-numerics.pdf}
-  \caption{Finite-difference validation against a drifting, diffusing, and
-  recombining analytic packet; a nonlinear SRH profile with optical generation
-  and surface recombination; and dynamic center rates compared with the
-  steady-occupancy SRH reduction.\figurenotebookmark}
+  \caption{Numerical continuity validation.  The periodic packet uses
+  $D=8\times10^{-4}\,\mathrm{m^2\,s^{-1}}$, $v_d=150\,\mathrm{m\,s^{-1}}$,
+  $\tau=80\,\mu\mathrm s$, 481 cells, and 81 time levels.  The $200\,\mu\mathrm m$
+  SRH slab uses Beer--Lambert depth $40\,\mu\mathrm m$ and
+  $S=0,100,1000\,\mathrm{m\,s^{-1}}$; center kinetics use
+  $N_t=2\times10^{20}\,\mathrm{m^{-3}}$.  The measured packet $L_2$ error,
+  nonlinear residual, particle balance, and charge-invariant drift satisfy the
+  acceptance conditions tabulated above.  See Sze--Lee Chapter~2
+  \cite{szeLee2012}.\figurenotebookmark}
   \label{fig:transport-continuity-numerics}
 \end{figure}
 \figurenotebooktext{figures/13_generation-recombination-continuity/fig_13_01.ipynb}

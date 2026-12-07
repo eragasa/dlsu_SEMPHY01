@@ -19,6 +19,8 @@ $E$ & Electric-field magnitude, measured in volts per meter. \\
 $v_d,\mu_0,v_s,\gamma$ & Drift speed, low-field mobility, saturation speed, and dimensionless interpolation exponent. \\
 $P,\bm J,\bm E$ & Joule power density in watts per cubic meter, current-density vector, and electric-field vector. \\
 $n_1,n_2,n$ & Lower-valley, upper-valley, and total electron densities, measured in inverse cubic meters. \\
+$T_e,T_L,\tau_E$ & Electron temperature, lattice temperature, and energy-relaxation time. \\
+$g_i,m_{d,i},\Delta E_{12}$ & Valley degeneracy, density-of-states mass, and valley separation energy. \\
 $\mu_1,\mu_2,\bar\mu$ & Lower-valley, upper-valley, and population-averaged mobilities, measured in square meters per volt-second. \\
 $\sigma$ & Electrical conductivity, measured in siemens per meter. \\
 $E_g$ & Semiconductor band-gap energy, measured in joules or electron-volts. \\
@@ -82,6 +84,24 @@ and the population-weighted mobility is
   =\frac{n_1\mu_1+n_2\mu_2}{n_1+n_2}.
   \label{eq:two-valley-mobility}
 \end{equation}
+A reduced hot-electron closure estimates the electron temperature from steady
+energy balance,
+\begin{equation}
+ \frac{3}{2}\kb\frac{T_e-T_L}{\tau_E}=q\mu_1E^2,
+ \label{eq:two-valley-energy-balance}
+\end{equation}
+and assigns Boltzmann valley populations,
+\begin{equation}
+ \frac{n_2}{n_1}
+ =\frac{g_2}{g_1}
+ \left(\frac{m_{d,2}}{m_{d,1}}\right)^{3/2}
+ \exp\!\left(-\frac{\Delta E_{12}}{\kb T_e}\right).
+ \label{eq:two-valley-population-ratio}
+\end{equation}
+This local-equilibrium approximation exposes the transfer mechanism but omits
+the nonequilibrium distribution resolved by energy-balance or Monte Carlo
+transport.
+
 If high field transfers electrons into a valley with $\mu_2\ll\mu_1$,
 $\bar\mu$ can fall faster than $E$ rises.  The drift velocity then satisfies
 \begin{equation}
@@ -124,9 +144,18 @@ the extended high-field region needed for avalanche multiplication.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/transport-high-field.pdf}
-  \caption{Velocity saturation in silicon, negative differential mobility from
-  intervalley transfer, and the rapid field activation of electron and hole
-  impact-ionization coefficients.\figurenotebookmark}
+  \caption{Calculated high-field transport.  Si velocity-saturation models use
+  $(\mu_n,v_{s,n},\beta_n)=(0.14\,\mathrm{m^2\,V^{-1}\,s^{-1}},10^5\,
+  \mathrm{m\,s^{-1}},2)$ and
+  $(\mu_p,v_{s,p},\beta_p)=(0.045,0.8\times10^5,1)$.  The GaAs panel solves a
+  two-valley hot-electron balance at $300\,\mathrm K$ with
+  $\Delta E_{\Gamma L}=0.29\,\mathrm{eV}$, $\tau_E=0.20\,\mathrm{ps}$,
+  $m_{d,\Gamma}=0.067m_0$, $m_{d,L}=0.56m_0$, and degeneracies $1$ and $4$;
+  the shaded interval is selected from the calculated negative slope rather
+  than prescribed.  Ionization uses
+  $(A_n,B_n)=(7.0\times10^7\,\mathrm{m^{-1}},1.23\times10^8\,\mathrm{V\,m^{-1}})$
+  and $(A_p,B_p)=(1.6\times10^8,2.04\times10^8)$ in the stated exponential law.
+  See Sze--Lee Chapter~2 \cite{szeLee2012}.\figurenotebookmark}
   \label{fig:transport-high-field}
 \end{figure}
 \figurenotebooktext{figures/15_high-field-transport/fig_15_01.ipynb}

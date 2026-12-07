@@ -395,9 +395,11 @@ finite,
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{figures/dos-band-to-density.pdf}
-  \caption{The same one-dimensional tight-binding band shown as a dispersion
-  and as a density of states.  Near a band edge, many neighboring $k$ states
-  occupy a narrow energy interval because $|\dd E/\dd k|$ is small.\figurenotebookmark}
+  \caption{Calculated spin-degenerate one-dimensional tight-binding band and
+  analytic DOS for lattice constant $a=0.50\,\mathrm{nm}$, hopping
+  $t=1.0\,\mathrm{eV}$, and on-site energy zero.  The DOS integrates to two
+  states per cell and diverges integrably where $|\dd E/\dd k|\to0$.  See
+  Kittel \cite[Chap.~9]{kittel2005}.\figurenotebookmark}
   \label{fig:dos-band-to-density}
 \end{figure}
 \figurenotebooktext{figures/03_spectral-density-of-states/fig_03_01.ipynb}
@@ -496,10 +498,12 @@ This is the square-root form used for bulk conduction and valence bands.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{figures/dos-dimensionality.pdf}
-  \caption{The parabolic density of states depends qualitatively on spatial
-  dimensionality.  Normalization at a common energy places the three shapes on
-  one dimensionless scale.\figurenotebookmark}
+  \includegraphics[width=0.76\textwidth]{figures/dos-dimensionality.pdf}
+  \caption{Calculated 1D, 2D, and 3D parabolic DOS with effective mass
+  $m^*=0.25m_0$ and degeneracy $g=2$, normalized at
+  $E-E_0=0.25\,\mathrm{eV}$ to compare their dimension-dependent power laws.
+  The curves recover exponents $-1/2$, $0$, and $+1/2$, respectively.  See
+  Rudan \cite[Chap.~2]{rudan2015}.\figurenotebookmark}
   \label{fig:dos-dimensionality}
 \end{figure}
 \figurenotebooktext{figures/03_spectral-density-of-states/fig_03_02.ipynb}
@@ -637,10 +641,12 @@ refinement of reciprocal-space sampling and energy resolution.
   \centering
   \includegraphics[width=0.98\textwidth]
     {figures/dos-numerical-convergence.pdf}
-  \caption{Convergence of a DOS calculated from sampled tight-binding energies.
-  A coarse reciprocal-space mesh produces visible sampling structure; excessive
-  energy smoothing rounds the band-edge singularity; a fine mesh with a
-  narrower normalized kernel approaches the analytic result.\figurenotebookmark}
+  \caption{Numerical DOS convergence for the $a=0.50\,\mathrm{nm}$,
+  $t=1.0\,\mathrm{eV}$ cosine band.  The cases use
+  $(N_k,\sigma/\mathrm{eV})=(64,0.080)$, $(1024,0.080)$, and
+  $(8192,0.025)$; normalized Gaussian kernels preserve two states per cell.
+  Mesh refinement with reduced broadening approaches the analytic DOS.  See
+  Kittel \cite[Chap.~9]{kittel2005}.\figurenotebookmark}
   \label{fig:dos-numerical-convergence}
 \end{figure}
 \figurenotebooktext{figures/03_spectral-density-of-states/fig_03_03.ipynb}
