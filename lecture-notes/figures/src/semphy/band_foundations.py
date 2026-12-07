@@ -194,6 +194,108 @@ def bloch_wave() -> None:
     save(fig, "foundation-bloch-wave.pdf")
 
 
+def hydrogenic_1s_overlap(separation_bohr: float) -> float:
+    """Return the exact overlap of two hydrogenic 1s orbitals.
+
+    Parameters
+    ----------
+    separation_bohr:
+        Internuclear separation ``R/a0``.  For normalized hydrogenic 1s
+        orbitals, the analytic overlap is
+        ``exp(-R) * (1 + R + R**2 / 3)``.
+
+    Returns
+    -------
+    float
+        Dimensionless overlap in the interval ``(0, 1]``.
+    """
+    if separation_bohr < 0.0:
+        raise ValueError("separation_bohr must be non-negative")
+    return float(
+        np.exp(-separation_bohr)
+        * (1.0 + separation_bohr + separation_bohr**2 / 3.0)
+    )
+
+
+def hydrogen_to_molecular_orbitals() -> None:
+    """Plot a calculated hydrogenic basis and its two-center combinations.
+
+    The Coulomb potential and bound energies are expressed in Rydbergs.  The
+    second and third panels are internuclear-axis cuts through normalized 3D
+    hydrogenic 1s orbitals separated by ``R = 1.40 a0``, representative of the
+    equilibrium H2 bond length.  Their molecular combinations retain the exact
+    analytic overlap normalization rather than assuming orthogonality.
+
+    Returns
+    -------
+    None
+        Writes ``foundation-hydrogen-to-h2.pdf`` into :data:`FIGURE_DIR`.
+    """
+    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4), layout="constrained")
+
+    radius = np.linspace(0.20, 5.0, 600)
+    potential_rydberg = -2.0 / radius
+    axes[0].plot(
+        radius,
+        potential_rydberg,
+        color="#666666",
+        label=r"$V/\mathrm{Ry}=-2a_0/r$",
+    )
+    for principal, color in ((1, "#123B66"), (2, "#A44A17"), (3, "#2E7D32")):
+        energy_rydberg = -1.0 / principal**2
+        axes[0].hlines(energy_rydberg, 0.35, 4.7, color=color, lw=1.8)
+        axes[0].text(
+            4.75,
+            energy_rydberg,
+            fr"$n={principal}$",
+            va="center",
+            fontsize=8,
+        )
+    axes[0].set(
+        xlim=(0.0, 5.2),
+        ylim=(-2.2, 0.08),
+        xlabel=r"radius $r/a_0$",
+        ylabel=r"energy $E/\mathrm{Ry}$",
+        title="Coulomb potential and levels",
+    )
+    axes[0].legend(loc="lower right", frameon=False, fontsize=7)
+    axes[0].grid(alpha=0.18)
+
+    separation = 1.40
+    overlap = hydrogenic_1s_overlap(separation)
+    x = np.linspace(-4.0, 4.0, 1000)
+    orbital_normalization = 1.0 / np.sqrt(np.pi)
+    orbital_a = orbital_normalization * np.exp(-np.abs(x + separation / 2.0))
+    orbital_b = orbital_normalization * np.exp(-np.abs(x - separation / 2.0))
+    axes[1].plot(x, orbital_a, color="#123B66", label=r"$\phi_A$")
+    axes[1].plot(x, orbital_b, color="#A44A17", label=r"$\phi_B$")
+    axes[1].axvline(-separation / 2.0, color="0.65", linestyle=":")
+    axes[1].axvline(separation / 2.0, color="0.65", linestyle=":")
+    axes[1].set(
+        xlabel=r"internuclear-axis coordinate $x/a_0$",
+        ylabel=r"$1s$ amplitude ($a_0^{-3/2}$)",
+        title=rf"hydrogenic basis: $R={separation:.2f}a_0$",
+    )
+    axes[1].legend(frameon=False)
+    axes[1].grid(alpha=0.18)
+
+    bonding = (orbital_a + orbital_b) / np.sqrt(2.0 * (1.0 + overlap))
+    antibonding = (orbital_a - orbital_b) / np.sqrt(2.0 * (1.0 - overlap))
+    axes[2].plot(x, bonding, color="#123B66", label=r"$\psi_{\rm b}$")
+    axes[2].plot(x, antibonding, color="#A44A17", label=r"$\psi_{\rm a}$")
+    axes[2].axhline(0.0, color="black", lw=0.6)
+    axes[2].axvline(0.0, color="0.65", linestyle=":")
+    axes[2].set(
+        xlabel=r"internuclear-axis coordinate $x/a_0$",
+        ylabel=r"MO amplitude ($a_0^{-3/2}$)",
+        title=rf"overlap-normalized combinations: $S={overlap:.3f}$",
+    )
+    axes[2].legend(frameon=False)
+    axes[2].grid(alpha=0.18)
+
+    save(fig, "foundation-hydrogen-to-h2.pdf")
+
+
 def two_site_splitting() -> None:
     """Draw the bonding-antibonding splitting of two equivalent orbitals.
 
@@ -302,7 +404,7 @@ def dimerized_bands() -> None:
         axis.set_xlabel(r"$ka/\pi$")
         axis.set_title(title)
         axis.grid(alpha=0.15)
-    axes[0].set_ylabel(r"energy $(E-\epsilon)$")
+    axes[0].set_ylabel(r"energy $(E-\epsilon)/t_0$")
     gap_half = abs(cases[1][0] - cases[1][1])
     axes[1].annotate(
         "",
@@ -325,11 +427,12 @@ def main() -> None:
     Returns
     -------
     None
-        Writes all six foundation PDFs into :data:`FIGURE_DIR`.
+        Writes all seven foundation PDFs into :data:`FIGURE_DIR`.
     """
     piab_spectrum()
     boundary_conditions()
     bloch_wave()
+    hydrogen_to_molecular_orbitals()
     two_site_splitting()
     levels_to_band()
     dimerized_bands()

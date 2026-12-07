@@ -10,6 +10,114 @@ and antibonding orbitals in a molecule, HOMO and LUMO levels in a finite system,
 and valence and conduction bands in a crystal
 \cite{kittel2005,yu2010,rudan2015}.
 
+\section{From the hydrogen atom to a minimal molecular basis}
+
+The hydrogen atom provides the simplest localized quantum orbital.  Its
+one-electron Hamiltonian is
+\begin{equation}
+ \hat h_{\mathrm H}
+ =-\frac{\hbar^2}{2m_e}\nabla^2
+ -\frac{q^2}{4\pi\varepsilon_0r},
+ \label{eq:hydrogen-atomic-hamiltonian}
+\end{equation}
+with bound-state energies
+\begin{equation}
+ E_n=-\frac{13.6\ \mathrm{eV}}{n^2},
+ \qquad n=1,2,\ldots.
+ \label{eq:hydrogen-bound-energies}
+\end{equation}
+The normalized ground orbital is
+\begin{equation}
+ \phi_{1s}(\bm r)
+ =\frac{1}{\sqrt{\pi a_0^3}}e^{-r/a_0},
+ \label{eq:hydrogen-one-s-orbital}
+\end{equation}
+where $a_0$ is the Bohr radius.  Its energy
+$\epsilon_{1s}=E_1=-13.6\,\mathrm{eV}$ is the prototype of a localized
+on-site level.
+
+An isolated hydrogen atom already has occupied and unoccupied one-electron
+levels: for its one electron, the $1s$ level is occupied and the $n=2$ manifold
+is the next empty set.  The terms HOMO and LUMO become more useful after atoms
+are combined, because the atomic orbitals mix into molecular orbitals with
+bonding and antibonding character.
+
+Place two protons at $\bm R_A$ and $\bm R_B$.  For one electron, as in the
+molecular ion $\mathrm{H}_2^+$, the electronic Hamiltonian is
+\begin{equation}
+ \hat h_{2\mathrm c}
+ =-\frac{\hbar^2}{2m_e}\nabla^2
+ -\frac{q^2}{4\pi\varepsilon_0|\bm r-\bm R_A|}
+ -\frac{q^2}{4\pi\varepsilon_0|\bm r-\bm R_B|}.
+ \label{eq:hydrogen-two-center-hamiltonian}
+\end{equation}
+The proton--proton repulsion is a constant for fixed nuclear separation and is
+added when the total molecular energy is calculated.  A minimal basis retains
+one hydrogenic $1s$ orbital on each center,
+\begin{equation}
+ \ket A\equiv\phi_{1s}(\bm r-\bm R_A),
+ \qquad
+ \ket B\equiv\phi_{1s}(\bm r-\bm R_B).
+ \label{eq:hydrogen-two-center-basis}
+\end{equation}
+The two functions overlap,
+\begin{equation}
+ S=\braket{A|B}\ne0,
+ \label{eq:hydrogen-orbital-overlap}
+\end{equation}
+and the Hamiltonian has diagonal and off-diagonal matrix elements
+\begin{equation}
+ \epsilon=\bra A\hat h_{2\mathrm c}\ket A
+ =\bra B\hat h_{2\mathrm c}\ket B,
+ \qquad
+ \beta=\bra A\hat h_{2\mathrm c}\ket B.
+ \label{eq:hydrogen-two-center-matrix-elements}
+\end{equation}
+Exchange symmetry gives the normalized combinations
+\begin{equation}
+ \ket{\mathrm b}
+ =\frac{\ket A+\ket B}{\sqrt{2(1+S)}},
+ \qquad
+ \ket{\mathrm a}
+ =\frac{\ket A-\ket B}{\sqrt{2(1-S)}},
+ \label{eq:hydrogen-bonding-antibonding-orbitals}
+\end{equation}
+with one-electron energies
+\begin{equation}
+ E_{\mathrm b}=\frac{\epsilon+\beta}{1+S},
+ \qquad
+ E_{\mathrm a}=\frac{\epsilon-\beta}{1-S}.
+ \label{eq:hydrogen-bonding-antibonding-energies}
+\end{equation}
+For the usual negative coupling $\beta=-t$, the symmetric state is lower.  In
+the orthonormal approximation $S\to0$, these energies reduce to
+$\epsilon-t$ and $\epsilon+t$.
+
+Neutral $\mathrm H_2$ has two electrons.  In the simplest molecular-orbital
+picture they occupy the bonding orbital with opposite spins.  The bonding
+orbital is then the HOMO and the antibonding orbital is the LUMO.  A quantitative
+$\mathrm H_2$ calculation must also treat electron--electron repulsion and the
+nuclear motion; the minimal construction is used here to expose the origin of
+localized levels, overlap, and coupling.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/foundation-hydrogen-to-h2.pdf}
+ \caption{Calculated minimal-basis construction.  The left panel uses the
+ exact hydrogen Coulomb potential $V/\mathrm{Ry}=-2a_0/r$ and levels
+ $E_n/\mathrm{Ry}=-1/n^2$, where $1\,\mathrm{Ry}=13.606\,\mathrm{eV}$.
+ The remaining panels are internuclear-axis cuts through normalized
+ hydrogenic $1s$ functions separated by $R=1.40a_0=74.1\,\mathrm{pm}$, the
+ spectroscopic equilibrium scale of neutral $\mathrm H_2$.  Their analytic
+ overlap is $S=e^{-R/a_0}[1+R/a_0+(R/a_0)^2/3]=0.753$, and the plotted
+ combinations use the exact factors $[2(1\pm S)]^{-1/2}$.  These normalization
+ and limiting-case checks validate the orbital construction; it is not an
+ interacting-electron total-energy calculation of $\mathrm H_2$
+ \cite{herzberg1950,kittel2005}.\figurenotebookmark}
+ \label{fig:foundation-hydrogen-to-h2}
+\end{figure}
+\figurenotebooktext{figures/02_homo-lumo-tight-binding/fig_02_01.ipynb}
+
 \section{Localized orbitals as a basis}
 
 Let $\ket{j}$ denote a normalized localized orbital centered on site $j$.  The
@@ -18,24 +126,86 @@ simplest orthonormal tight-binding basis satisfies
   \braket{i|j}=\delta_{ij}.
   \label{eq:tight-binding-orthonormal-basis}
 \end{equation}
-The on-site energy is
+The matrix elements of the physical one-electron Hamiltonian determine the
+parameters of the model.  Suppose the localized orbital on an isolated site is
+an eigenstate of a local atomic or molecular Hamiltonian,
 \begin{equation}
-  \epsilon_j=\bra{j}\hat H\ket{j},
+  \hat h_j\ket j=\epsilon_j^{(0)}\ket j.
+  \label{eq:isolated-local-orbital-energy}
+\end{equation}
+After other atoms are introduced, the full Hamiltonian can be written locally
+as $\hat H=\hat h_j+\Delta\hat V_j$, where $\Delta\hat V_j$ contains the
+potential of the neighboring ions, crystal fields, and any mean-field terms
+retained by the one-electron model.  Its diagonal matrix element is therefore
+\begin{equation}
+  \boxed{
+  \epsilon_j=\bra{j}\hat H\ket{j}
+  =\epsilon_j^{(0)}+\bra j\Delta\hat V_j\ket j.
+  }
   \label{eq:tight-binding-onsite-energy}
 \end{equation}
-and the coupling between distinct sites is
+
+\begin{definition}{On-site energy}{tight-binding-onsite-energy}
+The on-site energy $\epsilon_j$ is the expectation value of the full
+one-electron Hamiltonian in the localized orbital on site $j$.  It is the
+energy assigned to an electron that remains in that basis orbital before
+coupling to other basis orbitals is diagonalized.
+\end{definition}
+
+Thus $\epsilon_j$ is not inserted merely to complete the matrix.  It descends
+from the energy of the parent atomic or molecular orbital and is shifted by its
+environment.  Translation symmetry makes equivalent sites share one value
+$\epsilon_j=\epsilon$.  Different atomic species, inequivalent sublattices,
+crystal-field-split orbitals, or an applied electrostatic potential produce
+different on-site energies.  Adding the same constant to every $\epsilon_j$
+only changes the energy reference: it shifts every eigenvalue without changing
+an eigenvector or an energy difference.
+
+The off-diagonal matrix element between two distinct localized orbitals is
 \begin{equation}
-  H_{ij}=\bra{i}\hat H\ket{j}.
+  H_{ij}=\bra{i}\hat H\ket{j}
+  =\int \phi_i^*(\bm r)\left[-\frac{\hbar^2}{2m}\nabla^2
+  +V(\bm r)\right]\phi_j(\bm r)\,\dd^3r.
   \label{eq:tight-binding-hopping-matrix-element}
 \end{equation}
-A common sign convention writes the nearest-neighbor matrix element as
+It is nonzero because the tails of neighboring orbitals overlap and because
+both the kinetic-energy operator and the full potential connect the two basis
+functions.  It normally decreases rapidly with separation and depends on
+orbital orientation and symmetry.
+
+\begin{definition}{Transfer or hopping integral}{tight-binding-hopping-integral}
+The hopping integral is an off-diagonal Hamiltonian matrix element between
+localized basis orbitals.  It is a coherent quantum coupling with units of
+energy, not a classical jump rate.  If amplitude initially occupies
+$\ket j$, the time-dependent Schrödinger equation contains
+$\mathrm i\hbar\dot c_i=H_{ij}c_j+\cdots$, so $\hbar/|H_{ij}|$ is a
+characteristic transfer time.
+\end{definition}
+
+Hermiticity requires $H_{ji}=H_{ij}^*$.  For two real equivalent orbitals, a
+phase choice can make the matrix element negative.  The nearest-neighbor
+convention is then
 \begin{equation}
   \bra{j}\hat H\ket{j+1}=-t,
-  \qquad t>0.
+  \qquad t>0,
   \label{eq:tight-binding-hopping-convention}
 \end{equation}
-The sign convention places the symmetric bonding combination below the
-antisymmetric combination.
+where $t$ is the positive magnitude of the coupling.  Replacing one basis
+orbital by its negative reverses the sign of the corresponding off-diagonal
+matrix element but does not change the two-site eigenvalues.  The convention
+$-t$ makes the symmetric combination the lower bonding state.  In lattices
+with several paths, magnetic fields, or complex orbital phases, relative
+hopping signs and phases can carry physical information and cannot always be
+removed simultaneously.
+
+Real atomic orbitals are not exactly orthogonal.  If their overlap is retained,
+$S_{ij}=\braket{i|j}\ne\delta_{ij}$ and the eigenproblem becomes
+\begin{equation}
+  H\bm c=E S\bm c.
+  \label{eq:tight-binding-generalized-eigenproblem}
+\end{equation}
+The orthonormal model used here corresponds to an orthogonalized localized
+basis and isolates the roles of diagonal energies and off-diagonal coupling.
 
 The tight-binding Hamiltonian is a one-electron Hamiltonian expressed in a
 localized basis.  Its eigenvectors are molecular orbitals for a finite cluster
@@ -43,8 +213,11 @@ and Bloch orbitals for a periodic crystal.
 
 \section{Two sites: bonding and antibonding orbitals}
 
-For two equivalent sites $A$ and $B$ with on-site energy $\epsilon$, the
-Hamiltonian is
+For two equivalent sites $A$ and $B$, translation or exchange symmetry gives
+$\epsilon_A=\epsilon_B=\epsilon$.  Their orbital overlap allows a nonzero
+coupling $H_{AB}=H_{BA}=-t$.  If the sites were infinitely separated, the
+overlap and $t$ would vanish and the two localized levels would remain
+degenerate at $\epsilon$.  At finite separation the Hamiltonian is
 \begin{equation}
   H=
   \begin{pmatrix}
@@ -87,9 +260,13 @@ molecular-orbital energies separated by
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.84\textwidth]{figures/foundation-two-site-splitting.pdf}
-  \caption{Two equivalent localized orbitals at energy $\epsilon$ form a lower
-  bonding orbital and an upper antibonding orbital.  The hopping magnitude $t$
-  sets the splitting $2t$.\figurenotebookmark}
+  \caption{Exact eigenvalue diagram for the orthonormal two-site Hamiltonian
+  $H/t=\left(\begin{smallmatrix}\epsilon/t&-1\\-1&\epsilon/t\end{smallmatrix}\right)$.
+  Taking $\epsilon$ as the energy reference gives the calculated levels
+  $(E-\epsilon)/t=-1,+1$ and splitting $2t$; substitution of the symmetric and
+  antisymmetric eigenvectors gives zero eigenvalue residual.  The diagram is a
+  normalized model result rather than a material-specific fit
+  \cite{kittel2005,yu2010}.\figurenotebookmark}
   \label{fig:foundation-two-site-splitting}
 \end{figure}
 \figurenotebooktext{figures/02_homo-lumo-tight-binding/fig_02_01.ipynb}
@@ -192,9 +369,13 @@ as $N$ increases.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{figures/foundation-levels-to-band.pdf}
-  \caption{One localized level on each site produces $N$ molecular-orbital
-  energies.  Increasing $N$ fills the finite interval
-  $\epsilon-2t<E<\epsilon+2t$ with progressively closer levels.\figurenotebookmark}
+  \caption{Calculated open-chain spectra
+  $(E_m-\epsilon)/t=-2\cos[m\pi/(N+1)]$ for $N=2,5,12,$ and $50$, with
+  $m=1,\ldots,N$ and nearest-neighbor hopping $t>0$.  Every column contains
+  exactly one eigenvalue per localized orbital; all levels remain inside
+  $-2<(E-\epsilon)/t<2$ and approach those analytic band edges as $N$ grows.
+  Direct matrix diagonalization reproduces the plotted eigenvalues
+  \cite{kittel2005,yu2010}.\figurenotebookmark}
   \label{fig:foundation-levels-to-band}
 \end{figure}
 \figurenotebooktext{figures/02_homo-lumo-tight-binding/fig_02_02.ipynb}
@@ -333,9 +514,13 @@ Bloch bands.  Alternating couplings separate those bands by a gap.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.88\textwidth]{figures/foundation-dimerized-bands.pdf}
-  \caption{Two orbitals per cell produce two Bloch bands.  Equal couplings close
-  the gap at the zone boundary; unequal intracell and intercell couplings open
-  the gap $2|t_1-t_2|$.\figurenotebookmark}
+  \caption{Calculated bands
+  $(E_\pm-\epsilon)/t_0=\pm|t_1/t_0+(t_2/t_0)e^{-ika}|$ for a two-orbital
+  chain.  The left panel uses $t_1=t_2=t_0$ and closes the zone-boundary gap;
+  the right uses $t_1=1.3t_0$ and $t_2=0.7t_0$, giving the analytic and
+  numerically verified gap $E_g=2|t_1-t_2|=1.2t_0$.  Hermiticity and
+  $E_+(k)=-E_-(k)$ provide additional checks
+  \cite{kittel2005,yu2010}.\figurenotebookmark}
   \label{fig:foundation-dimerized-bands}
 \end{figure}
 \figurenotebooktext{figures/02_homo-lumo-tight-binding/fig_02_03.ipynb}
