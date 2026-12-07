@@ -693,16 +693,84 @@ mesh is refined together with the energy-bin or smoothing width, and the energy
 interval is expanded until the normalization integral is stable.  The final
 integral uses explicit energy and spatial units and counts every degeneracy once.
 
+\section{Indirect and direct band extrema}
+
+The global band structure determines where the local effective-mass and DOS
+models must be centered.  Near a conduction minimum $\bm k_0$, the tensor
+expansion is
+\begin{equation}
+  E_c(\bm k)
+  =E_C+\frac{\hbar^2}{2}
+  (\bm k-\bm k_0)^{\mathsf T}
+  \bm M_c^{-1}
+  (\bm k-\bm k_0)
+  +\mathcal O(|\bm k-\bm k_0|^3).
+  \label{eq:real-material-local-conduction-expansion}
+\end{equation}
+It is a local approximation, not a prescription for joining unrelated extrema
+across the Brillouin zone.
+
+Silicon has six symmetry-equivalent $\Delta$ minima along the
+$\langle100\rangle$ directions, approximately $0.85(2\pi/a)$ from $\Gamma$.
+Its valence maximum is at $\Gamma$, so the fundamental gap is indirect and an
+optical transition near the gap must also exchange crystal momentum with the
+lattice.  The longitudinal and transverse masses describe the ellipsoidal
+constant-energy surface.  Gallium arsenide instead has its lowest conduction
+minimum and valence maximum at $\Gamma$, producing a direct fundamental gap
+\cite{yu2010,szeLee2012,vurgaftman2001}.
+
+\begin{table}[H]
+  \centering
+  \caption{Room-temperature parameters used for the local band-edge control
+  calculation.  Values are representative bulk parameters; strain,
+  composition, temperature, and many-body corrections require separate
+  models \cite{yu2010,szeLee2012,vurgaftman2001}.}
+  \label{tab:si-gaas-local-band-parameters}
+  \begin{tabular}{lcccc}
+    \toprule
+    Material & $a$ (nm) & $E_g$ (eV) & conduction minimum & mass used \\
+    \midrule
+    Si & 0.5431 & 1.12 & $0.85(2\pi/a)$ on $\Delta$ & $m_l=0.916m_0$ \\
+    GaAs & 0.56533 & 1.424 & $\Gamma$ & $m_\Gamma=0.067m_0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]
+    {figures/dos-real-semiconductor-extrema.pdf}
+  \caption{Calculated local conduction-band expansions from
+  \cref{eq:real-material-local-conduction-expansion} using
+  \cref{tab:si-gaas-local-band-parameters}.  The green marker fixes the
+  valence-band maximum at $E_V=0$ and $\Gamma$.  Silicon's conduction minimum
+  occurs at finite wave vector and is therefore indirect; GaAs has both extrema
+  at $\Gamma$ and is direct.  Each curve is shown only over
+  $|k-k_0|\leq0.10(2\pi/a)$, where a parabolic expansion is meaningful.  The
+  numerical minimum equals $E_g$, reflection about $k_0$ is exact, and the
+  finite-difference curvature recovers $\hbar^2/m^*$
+  \cite{yu2010,szeLee2012,vurgaftman2001}.\figurenotebookmark}
+  \label{fig:dos-real-semiconductor-extrema}
+\end{figure}
+\figurenotebooktext{figures/03_spectral-density-of-states/fig_03_04.ipynb}
+
+The same valley inventory enters the DOS.  Silicon contributes six conduction
+valleys before spin degeneracy is counted, whereas the lowest GaAs conduction
+edge has one $\Gamma$ valley.  A material calculation must therefore keep
+separate records of band, spin, and valley multiplicities rather than hiding
+all three inside one empirical prefactor.
+
 \section{Computational laboratory: bands, state counting, and DOS}
 
-The three figure notebooks in
+The four figure notebooks in
 \begin{center}
   \texttt{figures/03\_spectral-density-of-states/}
 \end{center}
 are organized by physical relation.  The first constructs a sampled
 one-dimensional band and verifies its integrated state count, the second
-compares the dimensional band-edge power laws, and the third examines
-reciprocal-space and energy resolution.  Each notebook presents its direct
+compares the dimensional band-edge power laws, the third examines
+reciprocal-space and energy resolution, and the fourth verifies local Si and
+GaAs band-edge positions and curvatures.  Each notebook presents its direct
 NumPy calculation before calling the reusable implementation that writes the
 published figure.
 
@@ -722,6 +790,9 @@ band map $E_n(\bm k)$ into an energy density, while its constant-energy-surface
 form explains why slowly varying bands and critical points produce large or
 singular contributions.  Parabolic bands give inverse-square-root, constant,
 and square-root behavior in one, two, and three dimensions, respectively.
+Real materials select the expansion center and degeneracy: silicon has six
+indirect $\Delta$ valleys, while the lowest GaAs conduction edge is the direct
+$\Gamma$ valley.
 Anisotropy enters the three-dimensional state count through the geometric mean
 of the principal masses.  For sampled bands, reciprocal-space weights, energy
 resolution, degeneracy, normalization, and convergence must all be declared.

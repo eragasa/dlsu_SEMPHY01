@@ -67,8 +67,8 @@ the complete clean-checkout verification:
 ```
 
 On its first run the script installs the frozen Python environment and a local
-TeX Live tree under `.texlive/`.  It then executes all 44 notebooks without
-rewriting the tracked notebook files, checks that the 60 tracked figure PDFs
+TeX Live tree under `.texlive/`.  It then executes all 46 notebooks without
+rewriting the tracked notebook files, checks that the 62 tracked figure PDFs
 are byte-identical, runs the physical-invariant test suite, and performs two
 independent warning-free, timestamp-stable `latexmk` builds.  A canonical build
 must also match `canonical-main.sha256`.  The manuscript output is `main.pdf`.
@@ -117,12 +117,13 @@ published release tag; issue a new patch version for corrections.
    symmetry, Bloch's theorem, reciprocal vectors, and the Brillouin zone.
 2. **From HOMO--LUMO Levels to Tight-Binding Bands** — localized orbitals,
    bonding and antibonding states, finite-chain molecular levels, the Bloch
-   basis, tight-binding dispersion, multiorbital bands, and gap formation.
+   basis, tight-binding dispersion, multiorbital bands, gap formation, and the
+   diamond, zinc-blende, and wurtzite structures of real semiconductors.
 3. **Spectral Representation and the Density of States** — spectral
    projectors, discrete multiplicity, Bloch bands, reciprocal-space state
    counting, the general band DOS, constant-energy surfaces, van Hove
    singularities, dimensionality, anisotropic DOS masses, numerical quadrature,
-   and normalization.
+   normalization, and the indirect Si and direct GaAs band extrema.
 4. **Statistical Mechanics of Carrier Populations** — equipartition and its
    limits, reservoir multiplicity, canonical and grand partition functions,
    one-electron band probabilities, many-electron mean occupations, the
