@@ -82,4 +82,15 @@ if command -v sha256sum >/dev/null 2>&1; then
 else
   digest=$(shasum -a 256 "$NOTES_ROOT/main.pdf" | cut -d' ' -f1)
 fi
+
+if [[ ${SEMPHY_VERIFY_CANONICAL_HASH:-0} == 1 ]]; then
+  expected_digest=$(cut -d' ' -f1 "$NOTES_ROOT/canonical-main.sha256")
+  if [[ "$digest" != "$expected_digest" ]]; then
+    echo "error: canonical manuscript hash changed" >&2
+    echo "expected: $expected_digest" >&2
+    echo "actual:   $digest" >&2
+    exit 1
+  fi
+fi
+
 printf 'Manuscript verification passed: %s\n' "$digest"

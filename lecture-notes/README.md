@@ -70,8 +70,9 @@ On its first run the script installs the frozen Python environment and a local
 TeX Live tree under `.texlive/`.  It then executes all 44 notebooks without
 rewriting the tracked notebook files, checks that the 60 tracked figure PDFs
 are byte-identical, runs the physical-invariant test suite, and performs two
-independent warning-free, timestamp-stable `latexmk` builds.  The manuscript
-output is `main.pdf`.  The component checks can also be run separately with
+independent warning-free, timestamp-stable `latexmk` builds.  A canonical build
+must also match `canonical-main.sha256`.  The manuscript output is `main.pdf`.
+The component checks can also be run separately with
 `scripts/verify-figures.sh`, `scripts/install-texlive.sh`, and
 `scripts/build-manuscript.sh`.  Set `SEMPHY_USE_SYSTEM_TEX=1` only for a quick
 noncanonical check against an existing system TeX installation.

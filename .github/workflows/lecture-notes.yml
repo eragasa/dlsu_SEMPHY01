@@ -58,6 +58,8 @@ jobs:
           accept-stale: false
 
       - name: Build and verify manuscript
+        env:
+          SEMPHY_VERIFY_CANONICAL_HASH: "1"
         run: lecture-notes/scripts/build-manuscript.sh
 
       - name: Stage tagged manuscript
