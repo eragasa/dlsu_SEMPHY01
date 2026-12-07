@@ -72,6 +72,174 @@ def _clean(axis: plt.Axes) -> None:
     axis.grid(alpha=0.17)
 
 
+def graded_junction_profile(
+    gradient_m4: float,
+    intrinsic_m3: float,
+    temperature_k: float,
+    permittivity_f_m: float,
+    *,
+    points: int = 501,
+) -> dict[str, np.ndarray | float]:
+    """Calculate a symmetric linearly graded depletion profile.
+
+    The ionized impurity density is ``N_D-N_A=g*x``.  Charge neutrality fixes
+    symmetric depletion edges, Poisson integration gives a parabolic field and
+    cubic potential, and the built-in voltage is solved self-consistently from
+    the nondegenerate neutral-edge carrier densities.
+    """
+    if min(gradient_m4, intrinsic_m3, temperature_k, permittivity_f_m) <= 0.0:
+        raise ValueError(
+            "gradient, intrinsic density, temperature, and permittivity must be positive"
+        )
+    if type(points) is not int or points < 21:
+        raise ValueError("points must be an integer of at least 21")
+
+    thermal_voltage = K_B * temperature_k / Q
+
+    def equilibrium_equation(voltage: float) -> float:
+        width = (
+            12.0 * permittivity_f_m * voltage / (Q * gradient_m4)
+        ) ** (1.0 / 3.0)
+        edge_doping = gradient_m4 * width / 2.0
+        return voltage - 2.0 * thermal_voltage * np.log(edge_doping / intrinsic_m3)
+
+    candidates = np.logspace(-4.0, 1.0, 200)
+    residuals = np.array([equilibrium_equation(value) for value in candidates])
+    crossings = np.flatnonzero(residuals[:-1] * residuals[1:] <= 0.0)
+    if crossings.size == 0:
+        raise ValueError("graded-junction built-in potential could not be bracketed")
+    lower = candidates[crossings[-1]]
+    upper = candidates[crossings[-1] + 1]
+    built_in = brentq(equilibrium_equation, lower, upper)
+    width = (
+        12.0 * permittivity_f_m * built_in / (Q * gradient_m4)
+    ) ** (1.0 / 3.0)
+    half_width = width / 2.0
+    position = np.linspace(-half_width, half_width, points)
+    net_doping = gradient_m4 * position
+    charge = Q * net_doping
+    field = (
+        Q
+        * gradient_m4
+        * (position**2 - half_width**2)
+        / (2.0 * permittivity_f_m)
+    )
+    potential = Q * gradient_m4 / (2.0 * permittivity_f_m) * (
+        half_width**2 * (position + half_width)
+        - (position**3 + half_width**3) / 3.0
+    )
+    return {
+        "position_m": position,
+        "net_doping_m3": net_doping,
+        "charge_c_m3": charge,
+        "field_v_m": field,
+        "potential_v": potential,
+        "built_in_v": built_in,
+        "width_m": width,
+    }
+
+
+def charge_control_recovery(
+    forward_current_a_m2: float,
+    reverse_current_a_m2: float,
+    lifetime_s: float,
+    time_s: np.ndarray,
+) -> dict[str, np.ndarray | float]:
+    """Calculate ideal reverse recovery from the lumped charge-control model."""
+    if min(forward_current_a_m2, reverse_current_a_m2, lifetime_s) <= 0.0:
+        raise ValueError("currents and lifetime must be positive")
+    time = np.asarray(time_s, dtype=float)
+    if time.ndim != 1 or time.size < 2:
+        raise ValueError(
+            "time_s must be a one-dimensional array with at least two values"
+        )
+
+    initial_charge = lifetime_s * forward_current_a_m2
+    storage_time = lifetime_s * np.log1p(
+        forward_current_a_m2 / reverse_current_a_m2
+    )
+    post_switch_charge = (
+        initial_charge + reverse_current_a_m2 * lifetime_s
+    ) * np.exp(-time / lifetime_s) - reverse_current_a_m2 * lifetime_s
+    stored_charge = np.where(time < 0.0, initial_charge, post_switch_charge)
+    stored_charge = np.maximum(stored_charge, 0.0)
+    current = np.where(
+        time < 0.0,
+        forward_current_a_m2,
+        np.where(time <= storage_time, -reverse_current_a_m2, 0.0),
+    )
+    return {
+        "time_s": time,
+        "current_a_m2": current,
+        "stored_charge_c_m2": stored_charge,
+        "initial_charge_c_m2": initial_charge,
+        "storage_time_s": storage_time,
+    }
+
+
+def radial_curvature_breakdown_ratios(
+    normalized_radius: np.ndarray,
+    donor_m3: float,
+    permittivity_f_m: float,
+    critical_field_v_m: float,
+) -> dict[str, np.ndarray | float]:
+    """Calculate cylindrical and spherical breakdown-voltage reductions."""
+    radius_ratio = np.asarray(normalized_radius, dtype=float)
+    if (
+        radius_ratio.ndim != 1
+        or radius_ratio.size < 2
+        or np.any(radius_ratio <= 0.0)
+    ):
+        raise ValueError(
+            "normalized_radius must be a positive one-dimensional array"
+        )
+    if min(donor_m3, permittivity_f_m, critical_field_v_m) <= 0.0:
+        raise ValueError(
+            "donor density, permittivity, and critical field must be positive"
+        )
+
+    charge_density = Q * donor_m3
+    planar_width = permittivity_f_m * critical_field_v_m / charge_density
+    planar_voltage = 0.5 * critical_field_v_m * planar_width
+    cylindrical_ratio = []
+    spherical_ratio = []
+    for value in radius_ratio:
+        radius = value * planar_width
+        cylindrical_width = brentq(
+            lambda width: charge_density / (2.0 * permittivity_f_m)
+            * (2.0 * width + width**2 / radius)
+            - critical_field_v_m,
+            1.0e-15,
+            2.0 * planar_width,
+        )
+        cylindrical_voltage = charge_density / (2.0 * permittivity_f_m) * (
+            (radius + cylindrical_width) ** 2
+            * np.log((radius + cylindrical_width) / radius)
+            - ((radius + cylindrical_width) ** 2 - radius**2) / 2.0
+        )
+        spherical_width = brentq(
+            lambda width: charge_density / (3.0 * permittivity_f_m)
+            * (((radius + width) ** 3 / radius**2) - radius)
+            - critical_field_v_m,
+            1.0e-15,
+            2.0 * planar_width,
+        )
+        spherical_voltage = charge_density / (3.0 * permittivity_f_m) * (
+            (radius + spherical_width) ** 3
+            * (1.0 / radius - 1.0 / (radius + spherical_width))
+            - ((radius + spherical_width) ** 2 - radius**2) / 2.0
+        )
+        cylindrical_ratio.append(cylindrical_voltage / planar_voltage)
+        spherical_ratio.append(spherical_voltage / planar_voltage)
+    return {
+        "normalized_radius": radius_ratio,
+        "cylindrical_ratio": np.asarray(cylindrical_ratio),
+        "spherical_ratio": np.asarray(spherical_ratio),
+        "planar_width_m": planar_width,
+        "planar_voltage_v": planar_voltage,
+    }
+
+
 def junction_formation_atlas() -> None:
     """Generate one parameter-consistent junction-formation calculation.
 
@@ -294,22 +462,17 @@ def graded_junction_atlas() -> None:
     gradient_cm4 = 1.0e20
     gradient_m4 = gradient_cm4 * 1.0e8
     thermal_voltage = K_B * temperature / Q
-
-    def representative_equation(voltage: float) -> float:
-        width = (12.0 * permittivity * voltage / (Q * gradient_m4)) ** (1.0 / 3.0)
-        edge_doping = gradient_m4 * width / 2.0
-        return voltage - 2.0 * thermal_voltage * np.log(edge_doping / intrinsic_m3)
-
-    built_in = brentq(representative_equation, 0.05, 2.5)
-    width = (12.0 * permittivity * built_in / (Q * gradient_m4)) ** (1.0 / 3.0)
-    half_width = width / 2.0
-    position = np.linspace(-half_width, half_width, 501)
-    net_doping = gradient_m4 * position
-    field = Q * gradient_m4 * (position**2 - half_width**2) / (2.0 * permittivity)
-    potential = Q * gradient_m4 / (2.0 * permittivity) * (
-        half_width**2 * (position + half_width)
-        - (position**3 + half_width**3) / 3.0
+    profile = graded_junction_profile(
+        gradient_m4,
+        intrinsic_m3,
+        temperature,
+        permittivity,
     )
+    position = np.asarray(profile["position_m"])
+    net_doping = np.asarray(profile["net_doping_m3"])
+    field = np.asarray(profile["field_v_m"])
+    potential = np.asarray(profile["potential_v"])
+    built_in = float(profile["built_in_v"])
     position_um = position * 1.0e6
 
     axes[0, 0].plot(position_um, net_doping / 1.0e6, color=GREEN)
@@ -829,8 +992,6 @@ def switching_atlas() -> None:
     forward_current = 100.0
     reverse_current = 200.0
     lifetime = 2.0e-6
-    initial_charge = lifetime * forward_current
-    storage_time = lifetime * np.log1p(forward_current / reverse_current)
     axes[0].axis("off")
     axes[0].plot([0.2, 1.1], [1.5, 1.5], color="black")
     axes[0].plot([1.1, 1.55], [1.5, 1.8], color="black", linewidth=2)
@@ -848,18 +1009,15 @@ def switching_atlas() -> None:
     axes[0].set(xlim=(-0.1, 3.25), ylim=(0.55, 2.5), title="Forward-to-reverse switching circuit")
 
     time = np.linspace(-1.0e-6, 4.0e-6, 700)
-    stored_charge = np.where(
-        time < 0.0,
-        initial_charge,
-        (initial_charge + reverse_current * lifetime) * np.exp(-time / lifetime)
-        - reverse_current * lifetime,
-    )
-    stored_charge = np.maximum(stored_charge, 0.0)
-    current = np.where(
-        time < 0.0,
+    recovery = charge_control_recovery(
         forward_current,
-        np.where(time <= storage_time, -reverse_current, 0.0),
+        reverse_current,
+        lifetime,
+        time,
     )
+    stored_charge = np.asarray(recovery["stored_charge_c_m2"])
+    current = np.asarray(recovery["current_a_m2"])
+    storage_time = float(recovery["storage_time_s"])
     axes[1].plot(time * 1.0e6, current, color=BLUE, label=r"$J(t)$")
     axes[1].axhline(0, color="black", linewidth=0.7)
     axes[1].axvspan(0, storage_time * 1.0e6, color=ORANGE, alpha=0.18, label="storage")
@@ -1078,42 +1236,15 @@ def curvature_atlas() -> None:
     donor = 1.0e21
     permittivity = 11.7 * EPSILON_0
     critical_field = 3.0e7
-    charge_density = Q * donor
-    planar_width = permittivity * critical_field / charge_density
-    planar_voltage = 0.5 * critical_field * planar_width
     normalized_radius = np.logspace(-1, 2, 180)
-    cylindrical_ratio = []
-    spherical_ratio = []
-    for radius_ratio in normalized_radius:
-        radius = radius_ratio * planar_width
-        cylindrical_width = brentq(
-            lambda width: charge_density / (2.0 * permittivity)
-            * (2.0 * width + width**2 / radius)
-            - critical_field,
-            1.0e-15,
-            2.0 * planar_width,
-        )
-        cylindrical_voltage = charge_density / (2.0 * permittivity) * (
-            (radius + cylindrical_width) ** 2
-            * np.log((radius + cylindrical_width) / radius)
-            - ((radius + cylindrical_width) ** 2 - radius**2) / 2.0
-        )
-        spherical_width = brentq(
-            lambda width: charge_density / (3.0 * permittivity)
-            * (
-                ((radius + width) ** 3 / radius**2) - radius
-            )
-            - critical_field,
-            1.0e-15,
-            2.0 * planar_width,
-        )
-        spherical_voltage = charge_density / (3.0 * permittivity) * (
-            (radius + spherical_width) ** 3
-            * (1.0 / radius - 1.0 / (radius + spherical_width))
-            - ((radius + spherical_width) ** 2 - radius**2) / 2.0
-        )
-        cylindrical_ratio.append(cylindrical_voltage / planar_voltage)
-        spherical_ratio.append(spherical_voltage / planar_voltage)
+    curvature = radial_curvature_breakdown_ratios(
+        normalized_radius,
+        donor,
+        permittivity,
+        critical_field,
+    )
+    cylindrical_ratio = np.asarray(curvature["cylindrical_ratio"])
+    spherical_ratio = np.asarray(curvature["spherical_ratio"])
     axes[1].semilogx(normalized_radius, np.ones_like(normalized_radius), color="black", label="plane")
     axes[1].semilogx(normalized_radius, cylindrical_ratio, color=BLUE, label="cylindrical")
     axes[1].semilogx(normalized_radius, spherical_ratio, color=RED, label="spherical")
