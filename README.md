@@ -58,6 +58,9 @@ cd lecture-notes
 ```
 
 The same verification runs in GitHub Actions for lecture-note changes.
+Validated manuscript releases are published from tags named
+`semphy_lecture_notes_vMAJOR.MINOR.PATCH`; see the lecture-note workflow guide
+for the release procedure.
 
 ## Historical material
 

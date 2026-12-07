@@ -2,6 +2,10 @@ name: Lecture-note reproducibility
 
 on:
   push:
+    branches:
+      - "**"
+    tags:
+      - "semphy_lecture_notes_v*"
     paths:
       - ".github/workflows/lecture-notes.yml"
       - "lecture-notes/**"
@@ -13,9 +17,9 @@ on:
 jobs:
   figures:
     name: Verify notebooks, figures, and tests
-    # The tracked PDFs are produced on macOS; keeping the same platform makes
-    # the byte-for-byte stale-artifact check sensitive without admitting
-    # Linux BLAS and font-rendering variation.
+    # The tracked PDFs are produced on macOS. The verifier first checks bytes,
+    # then applies a tightly bounded raster comparison only where CPU or
+    # linear-algebra backends alter otherwise equivalent PDF output.
     runs-on: macos-15
     timeout-minutes: 35
     steps:
@@ -58,3 +62,49 @@ jobs:
 
       - name: Build and verify manuscript
         run: lecture-notes/scripts/build-manuscript.sh
+
+      - name: Stage tagged manuscript
+        if: startsWith(github.ref, 'refs/tags/')
+        run: cp lecture-notes/main.pdf "${GITHUB_REF_NAME}.pdf"
+
+      - name: Upload tagged manuscript
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: tagged-manuscript
+          path: "${{ github.ref_name }}.pdf"
+          if-no-files-found: error
+
+  release:
+    name: Publish tagged lecture-note release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs:
+      - figures
+      - manuscript
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated manuscript
+        uses: actions/download-artifact@v4
+        with:
+          name: tagged-manuscript
+          path: dist
+
+      - name: Create checksum
+        run: |
+          cd dist
+          sha256sum "${GITHUB_REF_NAME}.pdf" > "${GITHUB_REF_NAME}.sha256"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=${GITHUB_REF_NAME#semphy_lecture_notes_}
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/${GITHUB_REF_NAME}.pdf" \
+            "dist/${GITHUB_REF_NAME}.sha256" \
+            --verify-tag \
+            --generate-notes \
+            --title "SEMPHY Lecture Notes ${version}"

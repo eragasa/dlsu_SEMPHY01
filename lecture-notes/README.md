@@ -87,6 +87,22 @@ intentionally changes a figure, execute the notebook with the locked
 environment, inspect the result, and commit the updated PDF before rerunning
 `scripts/verify.sh`.
 
+## Release procedure
+
+Lecture-note releases use tags of the form
+`semphy_lecture_notes_vMAJOR.MINOR.PATCH`.  After the target commit has passed
+both reproducibility jobs, create and push an annotated tag:
+
+```bash
+git tag -a semphy_lecture_notes_v0.2.0 -m "SEMPHY lecture notes v0.2.0"
+git push origin semphy_lecture_notes_v0.2.0
+```
+
+The tag-triggered workflow reruns notebook, figure, test, and manuscript
+verification.  Only after all checks pass does it publish a GitHub Release with
+the versioned manuscript PDF and SHA-256 checksum.  Do not move or reuse a
+published release tag; issue a new patch version for corrections.
+
 ## Current chapters
 
 1. **From a Particle in a Box to Bloch States** — hard-wall confinement,
