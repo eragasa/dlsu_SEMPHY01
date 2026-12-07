@@ -43,10 +43,21 @@ and semiconductor drift--diffusion currents before treating measured mobility,
 Hall response, generation--recombination, barrier transport, space charge, and
 high-field effects. The device sequence then develops equilibrium p--n
 junctions, depletion capacitance, diode current, charge storage, breakdown, and
-heterojunctions. Each published figure has a
-student-facing reproduction notebook identified by a footnote in its caption;
-see the
+heterojunctions, followed by an extension to magnetic order, spin--orbit
+coupling, and spin textures. Each published figure has a student-facing
+reproduction notebook identified by a footnote in its caption; see the
 [lecture-note workflow](lecture-notes/README.md).
+
+The lecture-note Python environment is locked for Python 3.14.  A single
+command executes all notebooks, verifies generated figures and physical
+invariants, and compiles the manuscript:
+
+```bash
+cd lecture-notes
+./scripts/verify.sh
+```
+
+The same verification runs in GitHub Actions for lecture-note changes.
 
 ## Historical material
 

@@ -1,0 +1,13 @@
+[project]
+name = "semphy01-lecture-notes"
+version = "1.0.0"
+description = "Reproducible computational environment for the SEMPHY01 lecture notes"
+requires-python = "==3.14.*"
+dependencies = [
+  "jupyter==1.1.1",
+  "matplotlib==3.11.2",
+  "nbconvert==7.17.2",
+  "numpy==2.5.5",
+  "pytest==9.2.0",
+  "scipy==1.18.1",
+]

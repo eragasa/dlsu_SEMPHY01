@@ -1,0 +1,40 @@
+name: Lecture-note reproducibility
+
+on:
+  push:
+    paths:
+      - ".github/workflows/lecture-notes.yml"
+      - "lecture-notes/**"
+  pull_request:
+    paths:
+      - ".github/workflows/lecture-notes.yml"
+      - "lecture-notes/**"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.25"
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "lecture-notes/uv.lock"
+
+      - name: Install TeX dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            biber \
+            latexmk \
+            lmodern \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-science
+
+      - name: Verify notebooks, figures, tests, and manuscript
+        run: lecture-notes/scripts/verify.sh

@@ -57,24 +57,30 @@ function.
 
 ## Build and verify
 
-From the repository-root `lecture-notes/` directory, execute the figure
-notebooks and then compile the manuscript:
+The Python environment is locked by `pyproject.toml` and `uv.lock` for Python
+3.14.  From `lecture-notes/`, run the complete clean-checkout verification:
 
 ```bash
-for notebook in $(find figures -mindepth 2 -name 'fig_*.ipynb' | sort); do
-  uv run --python 3.14 --with jupyter --with numpy --with matplotlib \
-    jupyter nbconvert --execute --to notebook --inplace "$notebook"
-done
-
-PYTHONPATH=figures/src \
-  uv run --python 3.14 --with 'pytest>=8,<10' --with numpy \
-  pytest -q figures/tests
-
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+./scripts/verify.sh
 ```
 
-The manuscript output is `main.pdf`; generated figure PDFs remain directly
-under `figures/`.
+The script installs the frozen environment, executes all 44 notebooks without
+rewriting the tracked notebook files, checks that the 60 tracked figure PDFs
+are byte-identical, runs the physical-invariant test suite, and performs a
+warning-free, timestamp-stable `latexmk` build.  The manuscript output is
+`main.pdf`.
+
+For interactive work in the same environment:
+
+```bash
+uv sync --frozen
+uv run --frozen jupyter lab
+```
+
+GitHub Actions runs the same verification workflow for every lecture-note
+change.  If a source or notebook intentionally changes a figure, execute the
+notebook with the locked environment, inspect the result, and commit the
+updated PDF before rerunning `scripts/verify.sh`.
 
 ## Current chapters
 
@@ -148,6 +154,9 @@ under `figures/`.
     transfer, built-in voltage from bulk chemical potentials, incomplete
     ionization in depletion charge, the generalized Einstein relation,
     calibration versus validation, and uncertainty propagation.
+22. **From Collinear Magnetism to Spin--Orbit-Coupled Spin Textures** — spinors,
+    PM/FM/AFM order, collinear and noncollinear magnetism, spin--orbit coupling,
+    Rashba and Dresselhaus textures, and symmetry-protected degeneracy.
 
 ## Sze--Lee Chapter 2 computational sequence
 
@@ -183,13 +192,13 @@ Six executed notebooks develop the p--n junction and integrated device predictio
   integrates equilibrium-state transfer, degenerate diffusion, ionized
   depletion charge, built-in voltage, and uncertainty ranking.
 
-The notebooks also generate thirteen original schematic plates covering every
-physical figure subject in Sze--Lee Chapter 3, Figs. 1--30: junction formation,
-band diagrams, depletion profiles, bias response, capacitance construction,
+The notebooks also generate thirteen equation-driven plates covering the
+physical figure subjects in Sze--Lee Chapter 3: junction formation, band
+diagrams, depletion profiles, bias response, capacitance construction,
 injection, diode characteristics, temperature response, the small-signal
-circuit, switching, breakdown, curvature, and heterojunction lineup. The
-schematics are generated from the chapter equations and do not reproduce
-scanned textbook artwork.
+circuit, switching, breakdown, curvature, and heterojunction lineup.
+Quantitative curves come from the stated analytic or numerical models;
+representative circuit and mechanism diagrams are labeled explicitly.
 
 ## Brownian-motion transport labs
 
