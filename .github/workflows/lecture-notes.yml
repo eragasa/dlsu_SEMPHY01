@@ -9,10 +9,9 @@ on:
     paths:
       - ".github/workflows/lecture-notes.yml"
       - "lecture-notes/**"
-  pull_request:
-    paths:
-      - ".github/workflows/lecture-notes.yml"
-      - "lecture-notes/**"
+  # Required checks must run for every pull request; path filters would leave
+  # documentation-only changes permanently waiting for checks that never start.
+  pull_request: {}
 
 jobs:
   figures:
