@@ -101,8 +101,8 @@ Lecture-note releases use tags of the form
 both reproducibility jobs, create and push an annotated tag:
 
 ```bash
-git tag -a semphy_lecture_notes_v0.1.2 -m "SEMPHY lecture notes v0.1.2"
-git push origin semphy_lecture_notes_v0.1.2
+git tag -a semphy_lecture_notes_v0.1.3 -m "SEMPHY lecture notes v0.1.3"
+git push origin semphy_lecture_notes_v0.1.3
 ```
 
 The tag-triggered workflow reruns notebook, figure, test, and manuscript
