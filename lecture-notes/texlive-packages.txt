@@ -1,9 +1,29 @@
-# Frozen TeX Live 2025 package set used locally, in CI, and for releases.
+# Frozen TeX Live 2025 packages used locally, in CI, and for releases.
+# Dependencies are resolved by tlmgr from the immutable tlnet-final archive.
 scheme-basic
+amsfonts
+amsmath
 biber
-collection-fontsrecommended
-collection-latexextra
-collection-latexrecommended
-collection-pictures
-collection-science
+biblatex
+booktabs
+braket
+caption
+cleveref
+enumitem
+epstopdf-pkg
+fancyhdr
+float
+geometry
+graphics
+hyperref
 latexmk
+listings
+lm
+mathtools
+microtype
+needspace
+pgf
+siunitx
+tcolorbox
+tools
+xcolor

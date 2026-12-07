@@ -54,7 +54,7 @@ jobs:
           texlive_version: "2025"
           repository: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final"
           package_file: "lecture-notes/texlive-packages.txt"
-          cache_version: "semphy-tl2025-final-v1"
+          cache_version: "semphy-tl2025-final-v2"
           accept-stale: false
 
       - name: Build and verify manuscript
