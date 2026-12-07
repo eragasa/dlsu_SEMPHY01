@@ -16,7 +16,7 @@ done
 packages=$(grep -Ev '^[[:space:]]*(#|$)' "$PACKAGE_FILE" | tr '\n' ' ')
 
 find_tlmgr() {
-  find "$TEXLIVE_ROOT/bin" -mindepth 2 -maxdepth 2 -type f -name tlmgr -print -quit 2>/dev/null || true
+  find -L "$TEXLIVE_ROOT/bin" -mindepth 2 -maxdepth 2 -type f -name tlmgr -print -quit 2>/dev/null || true
 }
 
 tlmgr_path=$(find_tlmgr)

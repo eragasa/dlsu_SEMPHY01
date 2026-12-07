@@ -3,7 +3,7 @@ set -euo pipefail
 
 NOTES_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TEXLIVE_ROOT=${TEXLIVE_ROOT:-"$NOTES_ROOT/.texlive/2025"}
-pinned_tlmgr=$(find "$TEXLIVE_ROOT/bin" -mindepth 2 -maxdepth 2 -type f -name tlmgr -print -quit 2>/dev/null || true)
+pinned_tlmgr=$(find -L "$TEXLIVE_ROOT/bin" -mindepth 2 -maxdepth 2 -type f -name tlmgr -print -quit 2>/dev/null || true)
 if [[ -n "$pinned_tlmgr" ]]; then
   export PATH="$(dirname "$pinned_tlmgr"):$PATH"
 fi
