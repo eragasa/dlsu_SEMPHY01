@@ -29,7 +29,12 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "lecture-notes/uv.lock"
 
+      - name: Install PDF rasterizer
+        run: brew install poppler
+
       - name: Verify notebooks, figures, and tests
+        env:
+          SEMPHY_PORTABLE_FIGURE_CHECK: "1"
         run: lecture-notes/scripts/verify-figures.sh
 
   manuscript:
@@ -46,6 +51,7 @@ jobs:
             biber \
             latexmk \
             lmodern \
+            texlive-bibtex-extra \
             texlive-fonts-recommended \
             texlive-latex-extra \
             texlive-science

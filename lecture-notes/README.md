@@ -78,12 +78,14 @@ uv sync --frozen
 uv run --frozen jupyter lab
 ```
 
-GitHub Actions runs the same checks for every lecture-note change.  The
-notebook, figure, and test job uses macOS, matching the platform on which the
-tracked PDFs are produced, while the independent manuscript job uses Linux.
-If a source or notebook intentionally changes a figure, execute the notebook
-with the locked environment, inspect the result, and commit the updated PDF
-before rerunning `scripts/verify.sh`.
+GitHub Actions runs the same checks for every lecture-note change.  Local
+verification requires byte-identical PDFs.  CI additionally permits tightly
+bounded raster differences for the few numerical figures affected by CPU and
+linear-algebra backends, while still rejecting visible stale-artifact changes.
+The independent manuscript job uses Linux.  If a source or notebook
+intentionally changes a figure, execute the notebook with the locked
+environment, inspect the result, and commit the updated PDF before rerunning
+`scripts/verify.sh`.
 
 ## Current chapters
 
