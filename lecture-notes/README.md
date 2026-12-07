@@ -58,18 +58,23 @@ function.
 ## Build and verify
 
 The Python environment is locked by `pyproject.toml` and `uv.lock` for Python
-3.14.  From `lecture-notes/`, run the complete clean-checkout verification:
+3.14.  The manuscript uses the frozen TeX Live 2025 `tlnet-final` archive and
+the explicit package set in `texlive-packages.txt`.  From `lecture-notes/`, run
+the complete clean-checkout verification:
 
 ```bash
 ./scripts/verify.sh
 ```
 
-The script installs the frozen environment, executes all 44 notebooks without
+On its first run the script installs the frozen Python environment and a local
+TeX Live tree under `.texlive/`.  It then executes all 44 notebooks without
 rewriting the tracked notebook files, checks that the 60 tracked figure PDFs
 are byte-identical, runs the physical-invariant test suite, and performs two
 independent warning-free, timestamp-stable `latexmk` builds.  The manuscript
 output is `main.pdf`.  The component checks can also be run separately with
-`scripts/verify-figures.sh` and `scripts/build-manuscript.sh`.
+`scripts/verify-figures.sh`, `scripts/install-texlive.sh`, and
+`scripts/build-manuscript.sh`.  Set `SEMPHY_USE_SYSTEM_TEX=1` only for a quick
+noncanonical check against an existing system TeX installation.
 
 For interactive work in the same environment:
 
@@ -82,8 +87,9 @@ GitHub Actions runs the same checks for every lecture-note change.  Local
 verification requires byte-identical PDFs.  CI additionally permits tightly
 bounded raster differences for the few numerical figures affected by CPU and
 linear-algebra backends, while still rejecting visible stale-artifact changes.
-The independent manuscript job uses Linux.  If a source or notebook
-intentionally changes a figure, execute the notebook with the locked
+The independent manuscript job uses the same frozen TeX Live archive and
+package list as local canonical builds.  If a source or notebook intentionally
+changes a figure, execute the notebook with the locked
 environment, inspect the result, and commit the updated PDF before rerunning
 `scripts/verify.sh`.
 
@@ -94,8 +100,8 @@ Lecture-note releases use tags of the form
 both reproducibility jobs, create and push an annotated tag:
 
 ```bash
-git tag -a semphy_lecture_notes_v0.1.1 -m "SEMPHY lecture notes v0.1.1"
-git push origin semphy_lecture_notes_v0.1.1
+git tag -a semphy_lecture_notes_v0.1.2 -m "SEMPHY lecture notes v0.1.2"
+git push origin semphy_lecture_notes_v0.1.2
 ```
 
 The tag-triggered workflow reruns notebook, figure, test, and manuscript

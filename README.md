@@ -48,9 +48,10 @@ coupling, and spin textures. Each published figure has a student-facing
 reproduction notebook identified by a footnote in its caption; see the
 [lecture-note workflow](lecture-notes/README.md).
 
-The lecture-note Python environment is locked for Python 3.14.  A single
-command executes all notebooks, verifies generated figures and physical
-invariants, and compiles the manuscript:
+The lecture-note Python environment is locked for Python 3.14, and manuscript
+builds use a frozen TeX Live 2025 package set.  A single command installs the
+canonical environments, executes all notebooks, verifies generated figures and
+physical invariants, and compiles the manuscript:
 
 ```bash
 cd lecture-notes

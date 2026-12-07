@@ -1,0 +1,9 @@
+# Frozen TeX Live 2025 package set used locally, in CI, and for releases.
+scheme-basic
+biber
+collection-fontsrecommended
+collection-latexextra
+collection-latexrecommended
+collection-pictures
+collection-science
+latexmk
