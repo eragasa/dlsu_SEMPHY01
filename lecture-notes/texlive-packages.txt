@@ -25,5 +25,6 @@ needspace
 pgf
 siunitx
 tcolorbox
+tikzfill
 tools
 xcolor
