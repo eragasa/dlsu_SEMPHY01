@@ -11,11 +11,15 @@ on:
       - "lecture-notes/**"
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  figures:
+    name: Verify notebooks, figures, and tests
+    # The tracked PDFs are produced on macOS; keeping the same platform makes
+    # the byte-for-byte stale-artifact check sensitive without admitting
+    # Linux BLAS and font-rendering variation.
+    runs-on: macos-15
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install uv and Python
         uses: astral-sh/setup-uv@v7
@@ -24,6 +28,16 @@ jobs:
           python-version: "3.14"
           enable-cache: true
           cache-dependency-glob: "lecture-notes/uv.lock"
+
+      - name: Verify notebooks, figures, and tests
+        run: lecture-notes/scripts/verify-figures.sh
+
+  manuscript:
+    name: Verify deterministic manuscript build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
 
       - name: Install TeX dependencies
         run: |
@@ -36,5 +50,5 @@ jobs:
             texlive-latex-extra \
             texlive-science
 
-      - name: Verify notebooks, figures, tests, and manuscript
-        run: lecture-notes/scripts/verify.sh
+      - name: Build and verify manuscript
+        run: lecture-notes/scripts/build-manuscript.sh

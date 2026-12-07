@@ -66,9 +66,10 @@ The Python environment is locked by `pyproject.toml` and `uv.lock` for Python
 
 The script installs the frozen environment, executes all 44 notebooks without
 rewriting the tracked notebook files, checks that the 60 tracked figure PDFs
-are byte-identical, runs the physical-invariant test suite, and performs a
-warning-free, timestamp-stable `latexmk` build.  The manuscript output is
-`main.pdf`.
+are byte-identical, runs the physical-invariant test suite, and performs two
+independent warning-free, timestamp-stable `latexmk` builds.  The manuscript
+output is `main.pdf`.  The component checks can also be run separately with
+`scripts/verify-figures.sh` and `scripts/build-manuscript.sh`.
 
 For interactive work in the same environment:
 
@@ -77,10 +78,12 @@ uv sync --frozen
 uv run --frozen jupyter lab
 ```
 
-GitHub Actions runs the same verification workflow for every lecture-note
-change.  If a source or notebook intentionally changes a figure, execute the
-notebook with the locked environment, inspect the result, and commit the
-updated PDF before rerunning `scripts/verify.sh`.
+GitHub Actions runs the same checks for every lecture-note change.  The
+notebook, figure, and test job uses macOS, matching the platform on which the
+tracked PDFs are produced, while the independent manuscript job uses Linux.
+If a source or notebook intentionally changes a figure, execute the notebook
+with the locked environment, inspect the result, and commit the updated PDF
+before rerunning `scripts/verify.sh`.
 
 ## Current chapters
 
