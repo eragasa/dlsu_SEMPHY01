@@ -10,6 +10,7 @@ braket
 caption
 cleveref
 enumitem
+environ
 epstopdf-pkg
 fancyhdr
 float
@@ -18,10 +19,12 @@ graphics
 hyperref
 latexmk
 listings
+listingsutf8
 lm
 mathtools
 microtype
 needspace
+pdfcol
 pgf
 siunitx
 tcolorbox
