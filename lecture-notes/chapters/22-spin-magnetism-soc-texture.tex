@@ -1,0 +1,624 @@
+\chapter{From Collinear Magnetism to Spin--Orbit-Coupled Spin Textures}
+\label{ch:spin-magnetism-soc-texture}
+
+The preceding chapters treated charge carriers through their orbital bands,
+statistical populations, and transport.  Electrons also carry spin.  Spin
+changes the band problem qualitatively because magnetic order can break
+time-reversal symmetry, exchange interactions can split or mix spin states,
+and spin--orbit coupling (SOC) ties spin orientation to crystal momentum and
+to the lattice.  The result is a hierarchy that must be kept conceptually
+separate:
+\begin{enumerate}
+ \item paramagnetic, ferromagnetic, and antiferromagnetic phases describe
+       \emph{magnetic order};
+ \item collinear and noncollinear describe the \emph{geometry} of the ordered
+       moments;
+ \item spin--orbit coupling describes an interaction between spin and orbital
+       motion; and
+ \item a spin texture describes how a spin expectation value varies in real
+       space or momentum space.
+\end{enumerate}
+The goal of this chapter is to connect these four layers with one reusable
+Hamiltonian language \cite[Chaps.~11--14]{kittel2005}.
+
+\section{Learning objectives}
+
+After this chapter, the reader should be able to:
+\begin{itemize}
+ \item represent a spin-$1/2$ state with a two-component spinor and calculate
+       its spin expectation value;
+ \item distinguish a paramagnet from a compensated antiferromagnet;
+ \item determine whether a magnetic structure is collinear or noncollinear;
+ \item explain how exchange and SOC enter a spinor Hamiltonian;
+ \item use symmetry to predict when spin splitting or double degeneracy is
+       allowed; and
+ \item calculate the momentum-space spin texture of the Rashba model and
+       interpret how it changes in FM, AFM, and PM systems.
+\end{itemize}
+
+\section{Spinors and spin expectation values}
+
+A spin-$1/2$ state in a chosen basis is
+\begin{equation}
+ \ket{\chi}
+ =\begin{pmatrix}a\\b\end{pmatrix},
+ \qquad
+ |a|^2+|b|^2=1.
+ \label{eq:spinor-state}
+\end{equation}
+The spin operator is
+\begin{equation}
+ \bm S=\frac{\hbar}{2}\bm\sigma,
+ \qquad
+ \bm\sigma=(\sigma_x,\sigma_y,\sigma_z),
+ \label{eq:spin-pauli-operator}
+\end{equation}
+where the Pauli matrices are
+\begin{equation}
+ \sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ \sigma_y=\begin{pmatrix}0&-\ii\\\ii&0\end{pmatrix},\qquad
+ \sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+ \label{eq:spin-pauli-matrices}
+\end{equation}
+The measurable spin polarization of a normalized spinor is
+\begin{equation}
+ \boxed{
+ \braket{\bm S}
+ =\frac{\hbar}{2}\braket{\chi|\bm\sigma|\chi}.
+ }
+ \label{eq:spin-expectation}
+\end{equation}
+A general pure spin state can be written as
+\begin{equation}
+ \ket{\bm n,+}
+ =\begin{pmatrix}
+ \cos(\theta/2)\\e^{\ii\phi}\sin(\theta/2)
+ \end{pmatrix},
+ \qquad
+ \braket{\bm S}=\frac{\hbar}{2}\bm n,
+ \label{eq:spin-bloch-sphere}
+\end{equation}
+with
+$\bm n=(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta)$.
+The labels ``up'' and ``down'' therefore have meaning only after a
+quantization axis has been specified.
+
+For a mixed state or a statistical ensemble, the density matrix is
+\begin{equation}
+ \rho=\frac{1}{2}\left(I+\bm P\cdot\bm\sigma\right),
+ \qquad
+ \braket{\bm S}=\frac{\hbar}{2}\bm P,
+ \qquad
+ |\bm P|\leq 1.
+ \label{eq:spin-density-matrix}
+\end{equation}
+An unpolarized ensemble has $\bm P=0$ even though each electron measured along
+an axis still yields one of the two spin-$1/2$ outcomes.
+
+\section{Magnetic order: PM, FM, and AFM}
+
+Magnetic phases are classified by thermodynamic order parameters, not merely
+by whether individual electrons possess spin.  For two magnetic sublattices,
+let $\bm M_A$ and $\bm M_B$ denote their magnetizations.  It is useful to
+define
+\begin{equation}
+ \bm M=\frac{\bm M_A+\bm M_B}{2},
+ \qquad
+ \bm L=\frac{\bm M_A-\bm M_B}{2},
+ \label{eq:magnetic-order-parameters}
+\end{equation}
+where $\bm M$ is the net magnetization and $\bm L$ is the N\'eel order
+parameter.
+
+\subsection{Paramagnetism}
+
+A paramagnet (PM) has no spontaneous long-range magnetic order:
+\begin{equation}
+ \braket{\bm M}=0,
+ \qquad
+ \braket{\bm L}=0
+ \quad\text{at zero applied field}.
+ \label{eq:paramagnetic-order}
+\end{equation}
+This statement has two common microscopic realizations.
+\begin{itemize}
+ \item In a \emph{local-moment paramagnet}, atomic moments exist
+       instantaneously but fluctuate in direction so that their spatial and
+       temporal average vanishes.
+ \item In an \emph{itinerant or Pauli paramagnet}, there need not be robust
+       pre-existing local moments; an applied field slightly changes the
+       populations of spin-resolved electronic states.
+\end{itemize}
+A PM is therefore not generally a frozen random arrangement of arrows.  It is
+a phase without static long-range order.  In a field small enough for linear
+response,
+\begin{equation}
+ \bm M=\bm\chi\bm H,
+ \label{eq:paramagnetic-susceptibility}
+\end{equation}
+where $\bm\chi$ is the magnetic-susceptibility tensor.
+
+\subsection{Ferromagnetism}
+
+A ferromagnet (FM) has a spontaneous net magnetization,
+\begin{equation}
+ \bm M\neq 0.
+ \label{eq:ferromagnetic-order}
+\end{equation}
+A simple mean-field band description represents exchange by
+\begin{equation}
+ H_{\mathrm{ex}}^{\mathrm{FM}}
+ =\frac{\Delta_{\mathrm{ex}}}{2}\,\hat{\bm m}\cdot\bm\sigma,
+ \label{eq:fm-exchange-hamiltonian}
+\end{equation}
+where $\hat{\bm m}$ is the magnetization direction and
+$\Delta_{\mathrm{ex}}$ is the exchange splitting.  The two eigenvalues differ
+by $\Delta_{\mathrm{ex}}$.  The sign assigned to the majority band depends on
+the sign convention for $\Delta_{\mathrm{ex}}$ and on the fact that the
+electron magnetic moment is antiparallel to its spin angular momentum.
+
+An ideal uniform FM is collinear, but ferromagnetism does not require every
+moment in a macroscopic specimen to point in one direction.  Domain walls,
+vortices, and skyrmions are spatially nonuniform FM textures.
+
+\subsection{Antiferromagnetism}
+
+A compensated two-sublattice antiferromagnet (AFM) has
+\begin{equation}
+ \bm M\simeq 0,
+ \qquad
+ \bm L\neq 0.
+ \label{eq:antiferromagnetic-order}
+\end{equation}
+The vanishing net magnetization does \emph{not} make an AFM a paramagnet.  An
+AFM possesses static long-range order and a preferred N\'eel axis or magnetic
+pattern.  A minimal local exchange field is
+\begin{equation}
+ H_{\mathrm{ex}}^{\mathrm{AFM}}
+ =\frac{\Delta_{\mathrm{ex}}}{2}\,
+ \tau_z\,\hat{\bm n}\cdot\bm\sigma,
+ \label{eq:afm-exchange-hamiltonian}
+\end{equation}
+where $\tau_z=+1$ on sublattice A and $\tau_z=-1$ on sublattice B, while
+$\hat{\bm n}$ is the N\'eel direction.  The local exchange field is nonzero
+and opposite on the two sublattices.
+
+AFM order can be collinear, as in an up--down N\'eel state, or noncollinear, as
+in a triangular $120^\circ$ structure.  Weak canting can also produce a small
+net magnetization on top of a much larger N\'eel order.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Phase & Primary order & Time-reversal symmetry & Typical spin geometry \\
+\midrule
+PM & $\bm M=0$, $\bm L=0$ & Preserved statistically at zero field & No static long-range pattern \\
+FM & $\bm M\neq0$ & Broken & Uniform collinear order or nonuniform textures \\
+AFM & $\bm L\neq0$, often $\bm M\simeq0$ & Broken by the magnetic pattern; a combined symmetry may remain & Collinear or noncollinear \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Collinear spin order}
+
+\begin{definition}{Collinear magnetic structure}{collinear-magnetism}
+A magnetic structure is collinear if every ordered local moment is parallel or
+antiparallel to one common axis $\hat{\bm n}$.  Each moment can therefore be
+written as $\bm m_i=s_i m_i\hat{\bm n}$ with $s_i=+1$ or $-1$.
+\end{definition}
+
+A collinear FM has $s_i=+1$ throughout a domain.  A collinear bipartite AFM has
+$s_i=+1$ on one sublattice and $s_i=-1$ on the other.  Thus ``collinear'' does
+not mean ``ferromagnetic.''  It describes geometry, while FM and AFM describe
+order.
+
+If a single global axis $\hat{\bm n}$ is conserved, then
+\begin{equation}
+ [H,\hat{\bm n}\cdot\bm\sigma]=0.
+ \label{eq:collinear-commutator}
+\end{equation}
+The Hamiltonian separates into two spin blocks,
+\begin{equation}
+ H=\begin{pmatrix}
+ H_{\uparrow_{\bm n}}&0\\
+ 0&H_{\downarrow_{\bm n}}
+ \end{pmatrix}.
+ \label{eq:collinear-block-hamiltonian}
+\end{equation}
+The labels $\uparrow_{\bm n}$ and $\downarrow_{\bm n}$ are then globally
+meaningful.  Without SOC, a global rotation of all spins costs no energy in an
+isotropic model.  SOC generally removes this continuous spin-rotation
+symmetry.
+
+\section{Noncollinear spin order}
+
+\begin{definition}{Noncollinear magnetic structure}{noncollinear-magnetism}
+A magnetic structure is noncollinear if no single axis exists for which every
+ordered moment is parallel or antiparallel to that axis.
+\end{definition}
+
+Examples include canted antiferromagnets, spin spirals, triangular
+$120^\circ$ AFMs, domain walls, and skyrmions.  A site-dependent exchange model
+is
+\begin{equation}
+ H_{\mathrm{ex}}
+ =\frac{\Delta_{\mathrm{ex}}}{2}
+ \sum_i c_i^\dagger
+ \left(\hat{\bm m}_i\cdot\bm\sigma\right)c_i.
+ \label{eq:noncollinear-exchange}
+\end{equation}
+Because $\hat{\bm m}_i$ changes from site to site, no global spin-up/down basis
+diagonalizes every local term.  In a fixed basis, $\sigma_x$ and $\sigma_y$
+terms appear and mix the nominal up and down components.
+
+A slowly varying real-space texture is represented by a unit-vector field
+$\hat{\bm m}(\bm r)$.  Its topology can matter.  In two dimensions the
+skyrmion number is
+\begin{equation}
+ N_{\mathrm{sk}}
+ =\frac{1}{4\pi}\int
+ \hat{\bm m}\cdot
+ \left(\frac{\partial\hat{\bm m}}{\partial x}
+ \times
+ \frac{\partial\hat{\bm m}}{\partial y}\right)\dd^2r.
+ \label{eq:skyrmion-number}
+\end{equation}
+This is a \emph{real-space} spin texture.  It must not be confused with the
+momentum-space spin texture of a Bloch band introduced below.
+
+\section{Spin--orbit coupling}
+
+The nonrelativistic expansion of the Dirac equation produces the Pauli SOC
+term
+\begin{equation}
+ H_{\mathrm{SOC}}
+ =\frac{\hbar}{4m_0^2c^2}
+ \left(\bm\nabla V\times\bm p\right)\cdot\bm\sigma.
+ \label{eq:pauli-spin-orbit}
+\end{equation}
+For an approximately central atomic potential this becomes
+\begin{equation}
+ H_{\mathrm{SOC}}=\xi(r)\,\bm L\cdot\bm S.
+ \label{eq:atomic-spin-orbit}
+\end{equation}
+SOC therefore ties spin to orbital motion and, in a crystal, to the lattice.
+Its consequences include:
+\begin{itemize}
+ \item magnetic anisotropy and preferred easy axes;
+ \item avoided crossings and SOC band gaps;
+ \item momentum-dependent spin splitting when symmetry permits;
+ \item canting and weak ferromagnetism in some AFMs; and
+ \item antisymmetric exchange, including the Dzyaloshinskii--Moriya
+       interaction (DMI),
+       \begin{equation}
+        H_{\mathrm{DMI}}
+        =\sum_{\langle ij\rangle}
+        \bm D_{ij}\cdot(\bm S_i\times\bm S_j).
+        \label{eq:dmi-hamiltonian}
+       \end{equation}
+\end{itemize}
+DMI requires SOC and an exchange path without the inversion symmetry that
+would otherwise force the relevant $\bm D_{ij}$ to vanish.  It favors a
+particular canting sense or chirality and can stabilize spirals and skyrmions.
+SOC-driven spin phenomena in semiconductors and magnetic materials form a
+central part of spintronics \cite{zutic2004,manchon2015,jungwirth2016}.
+
+\section{The effective spin field of a Bloch band}
+
+A broad class of two-level band Hamiltonians can be written as
+\begin{equation}
+ \boxed{
+ H(\bm k)=\varepsilon_0(\bm k)I+\bm b(\bm k)\cdot\bm\sigma.
+ }
+ \label{eq:effective-spin-hamiltonian}
+\end{equation}
+The vector $\bm b(\bm k)$ has units of energy.  Here the Pauli matrices act
+on physical spin; in an effective pseudospin basis, the corresponding
+expectation value must instead be obtained from the projected physical spin
+operator.  The effective field can contain exchange, SOC, applied Zeeman
+coupling, or all three:
+\begin{equation}
+ \bm b(\bm k)
+ =\bm b_{\mathrm{ex}}+\bm b_{\mathrm{SOC}}(\bm k)
+  +\bm b_{\mathrm Z}.
+ \label{eq:effective-field-components}
+\end{equation}
+The eigenvalues are
+\begin{equation}
+ E_\pm(\bm k)
+ =\varepsilon_0(\bm k)\pm|\bm b(\bm k)|,
+ \label{eq:two-band-spin-energies}
+\end{equation}
+and the corresponding spin expectation values are
+\begin{equation}
+ \boxed{
+ \braket{\bm S}_\pm(\bm k)
+ =\pm\frac{\hbar}{2}
+ \frac{\bm b(\bm k)}{|\bm b(\bm k)|}.
+ }
+ \label{eq:two-band-spin-texture}
+\end{equation}
+The direction of $\bm b(\bm k)$ therefore directly determines the
+momentum-space spin texture.
+
+A system is collinear in this two-band sense if $\bm b(\bm k)$ points along
+one fixed axis for every relevant $\bm k$.  It is momentum-space
+noncollinear if the direction of $\bm b(\bm k)$ changes across the Brillouin
+zone.  This band-level use of ``noncollinear'' is related to, but distinct
+from, a noncollinear arrangement of local moments in real space.
+
+\section{Rashba and Dresselhaus spin textures}
+
+In a two-dimensional system with structural inversion asymmetry along
+$\hat{\bm z}$, the leading Rashba Hamiltonian is
+\begin{equation}
+ H_{\mathrm R}
+ =\alpha_{\mathrm R}
+ (k_y\sigma_x-k_x\sigma_y)
+ =\bm b_{\mathrm R}(\bm k)\cdot\bm\sigma,
+ \label{eq:rashba-hamiltonian}
+\end{equation}
+with
+\begin{equation}
+ \bm b_{\mathrm R}(\bm k)
+ =\alpha_{\mathrm R}(k_y,-k_x,0)
+ =\alpha_{\mathrm R}\,\bm k\times\hat{\bm z}.
+ \label{eq:rashba-effective-field}
+\end{equation}
+For a parabolic orbital band,
+\begin{equation}
+ E_\pm(k)
+ =\frac{\hbar^2k^2}{2m^*}\pm|\alpha_{\mathrm R}|k,
+ \label{eq:rashba-dispersion}
+\end{equation}
+and
+\begin{equation}
+ \braket{\bm S}_\pm(\bm k)
+ =\pm\frac{\hbar}{2}
+ \frac{(k_y,-k_x,0)}{k}
+ \quad(\alpha_{\mathrm R}>0).
+ \label{eq:rashba-spin-texture}
+\end{equation}
+The spin lies in the plane and is perpendicular to $\bm k$.  The two branches
+have opposite helicities.  This is a momentum-space spin texture, not a
+statement that neighboring atoms carry a real-space spiral.
+
+Bulk inversion asymmetry produces the Dresselhaus interaction.  In a simple
+[001] two-dimensional model,
+\begin{equation}
+ H_{\mathrm D}=\beta(k_x\sigma_x-k_y\sigma_y).
+ \label{eq:dresselhaus-hamiltonian}
+\end{equation}
+Rashba and Dresselhaus fields have different angular dependences.  When both
+are present, their vector sum determines the spin texture
+\cite{dresselhaus1955,manchon2015}.
+
+\begin{modelcheck}
+For a Rashba system with $\alpha_{\mathrm R}>0$, a state at
+$\bm k=(k,0)$ has $\bm b_{\mathrm R}=(0,-\alpha_{\mathrm R}k,0)$, so the
+upper branch points along $-\hat{\bm y}$ and the lower branch along
+$+\hat{\bm y}$.  At $\bm k=(0,k)$, the upper branch points along
+$+\hat{\bm x}$.  The spin is tangential to a constant-$k$ circle and reverses
+between $\bm k$ and $-\bm k$.
+\end{modelcheck}
+
+\section{Symmetry constraints on spin texture}
+
+Spin is an axial vector.  Under time reversal $\mathcal T$,
+\begin{equation}
+ \bm k\longrightarrow-\bm k,
+ \qquad
+ \bm S\longrightarrow-\bm S.
+ \label{eq:time-reversal-spin}
+\end{equation}
+A time-reversal-symmetric nonmagnetic band therefore satisfies
+\begin{equation}
+ E_n(\bm k)=E_{\bar n}(-\bm k),
+ \qquad
+ \braket{\bm S}_n(\bm k)
+ =-\braket{\bm S}_{\bar n}(-\bm k),
+ \label{eq:time-reversal-spin-texture}
+\end{equation}
+where $\bar n$ labels the Kramers partner.  Consequently, an equilibrium PM
+can possess a nonzero local spin texture in momentum space while its total
+spin still cancels after summing occupied states at $\bm k$ and $-\bm k$.
+
+Spatial inversion $\mathcal P$ sends $\bm k\to-\bm k$ but leaves axial spin
+unchanged.  When both $\mathcal P$ and $\mathcal T$ are symmetries, states are
+doubly degenerate at each $\bm k$.  A unique spin direction cannot then be
+assigned to an isolated nondegenerate band.  Sublattice- or orbital-resolved
+``hidden'' spin polarizations can exist, but they cancel within the degenerate
+pair unless an additional resolving perturbation is specified.
+
+A FM breaks $\mathcal T$ through $\bm M\neq0$, so exchange can split bands even
+at the same $\bm k$.  A compensated AFM also breaks $\mathcal T$, but some
+crystals preserve a combined symmetry such as $\mathcal P\mathcal T$ or time
+reversal followed by a lattice translation.  Such a combined symmetry can
+protect double degeneracy despite nonzero local exchange fields.  This is why
+AFM band structures cannot be inferred from net magnetization alone
+\cite{jungwirth2016}.
+
+\section{Connecting SOC and spin texture to PM, FM, and AFM}
+
+\subsection{Paramagnet with SOC}
+
+In a PM, the static exchange field vanishes after the appropriate equilibrium
+average:
+\begin{equation}
+ \braket{\bm b_{\mathrm{ex}}}=0.
+ \label{eq:pm-zero-exchange-field}
+\end{equation}
+If inversion symmetry is broken, SOC can still give
+$\bm b_{\mathrm{SOC}}(\bm k)\neq0$, as in the Rashba model.  Time reversal
+requires the opposite spin at $-\bm k$, so the equilibrium net spin is zero.
+An electric field or current can shift the distribution in momentum space and
+produce a nonequilibrium spin polarization because the $\bm k$ and $-\bm k$
+occupations no longer cancel exactly.
+
+If both inversion and time reversal are present, every band remains doubly
+degenerate at each $\bm k$.  SOC changes orbital character and can open gaps,
+but it does not by itself create a globally observable nondegenerate spin
+splitting.
+
+\subsection{Ferromagnet with SOC}
+
+For a uniform FM,
+\begin{equation}
+ \bm b^{\mathrm{FM}}(\bm k)
+ =\frac{\Delta_{\mathrm{ex}}}{2}\hat{\bm m}
+ +\bm b_{\mathrm{SOC}}(\bm k).
+ \label{eq:fm-soc-effective-field}
+\end{equation}
+If exchange dominates, spins remain approximately collinear with
+$\hat{\bm m}$, but SOC tilts them by a momentum-dependent amount.  If SOC is
+comparable to exchange, the texture can become strongly noncollinear in
+momentum space.  The band energies are
+\begin{equation}
+ E_\pm^{\mathrm{FM}}(\bm k)
+ =\varepsilon_0(\bm k)
+ \pm\left|
+ \frac{\Delta_{\mathrm{ex}}}{2}\hat{\bm m}
+ +\bm b_{\mathrm{SOC}}(\bm k)
+ \right|.
+ \label{eq:fm-soc-energies}
+\end{equation}
+Because $\mathcal T$ is broken, the spin texture need not cancel between
+$\bm k$ and $-\bm k$.  SOC also selects easy axes, creates anisotropic band
+energies, and can stabilize chiral domain walls and skyrmions through DMI.
+
+\subsection{Antiferromagnet with SOC}
+
+For a collinear two-sublattice AFM,
+\begin{equation}
+ \bm b_A(\bm k)
+ =+\frac{\Delta_{\mathrm{ex}}}{2}\hat{\bm n}
+  +\bm b_{\mathrm{SOC},A}(\bm k),
+ \qquad
+ \bm b_B(\bm k)
+ =-\frac{\Delta_{\mathrm{ex}}}{2}\hat{\bm n}
+  +\bm b_{\mathrm{SOC},B}(\bm k).
+ \label{eq:afm-soc-sublattice-fields}
+\end{equation}
+The total spin can vanish while each sublattice has a large, opposite local
+spin polarization.  If a combined $\mathcal P\mathcal T$ symmetry is present,
+the two partners may remain degenerate, with opposite spin concentrated on
+opposite sublattices.  Breaking that combined symmetry---by crystal structure,
+interface asymmetry, external fields, or a different magnetic pattern---can
+reveal a net band spin splitting.
+
+SOC can pin the N\'eel vector to the lattice, cant the two sublattice moments,
+and generate DMI.  It therefore provides a route from a collinear AFM to weak
+ferromagnetism, a spiral, or another noncollinear AFM state.  In a triangular
+or frustrated AFM, noncollinearity may already arise from exchange geometry;
+SOC then selects the plane and chirality of the structure.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & PM & FM & AFM \\
+\midrule
+Static exchange order
+ & None after equilibrium averaging
+ & Uniform component set by $\bm M$
+ & Opposite or otherwise patterned local fields set by $\bm L$ \\
+Net magnetization
+ & Zero at zero field
+ & Generally nonzero
+ & Often zero, but can be weakly canted \\
+Collinearity
+ & Not normally used for the disordered phase
+ & Uniform FM is collinear; textures may be noncollinear
+ & May be collinear or noncollinear \\
+SOC spin texture
+ & Allowed when inversion symmetry permits; $\bm k$ and $-\bm k$ cancel in equilibrium
+ & Exchange and SOC combine; time-reversal cancellation is absent
+ & Often sublattice resolved; combined symmetries may protect degeneracy \\
+Typical SOC consequences
+ & Rashba/Dresselhaus splitting and current-induced spin polarization
+ & Anisotropy, anomalous responses, chiral walls, skyrmions
+ & N\'eel-vector anisotropy, canting, DMI, hidden or revealed spin polarization \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{A practical analysis workflow}
+
+Given a magnetic or spin-resolved band calculation, proceed in this order:
+\begin{enumerate}
+ \item \textbf{Identify the order parameters.}  Calculate or inspect
+       $\bm M$, the sublattice moments, and the N\'eel vector $\bm L$.
+ \item \textbf{Classify the phase.}  Decide whether it is PM, FM, ferrimagnetic,
+       or AFM.  Do not use zero net magnetization alone to identify a PM.
+ \item \textbf{Test collinearity.}  Ask whether all ordered moments are
+       parallel or antiparallel to one common axis.
+ \item \textbf{Identify the relevant symmetries.}  Check $\mathcal T$,
+       $\mathcal P$, $\mathcal P\mathcal T$, mirror planes, and magnetic
+       translations.
+ \item \textbf{Separate exchange and SOC.}  Compare calculations with and
+       without SOC when possible.  Exchange primarily records magnetic order;
+       SOC locks spin to the lattice and momentum.
+ \item \textbf{Calculate the spin expectation.}  For each band,
+       \begin{equation}
+        \bm s_n(\bm k)
+        =\frac{\hbar}{2}
+        \braket{u_{n\bm k}|\bm\sigma|u_{n\bm k}}.
+        \label{eq:band-spin-expectation}
+       \end{equation}
+       In multiorbital or AFM systems, also calculate orbital- and
+       sublattice-resolved spin.
+ \item \textbf{Distinguish texture spaces.}  State explicitly whether the
+       plotted arrows represent $\bm m(\bm r)$ in real space or
+       $\bm s_n(\bm k)$ in momentum space.
+ \item \textbf{Check cancellation.}  Sum over degenerate partners,
+       sublattices, and occupied $\bm k$ points before claiming a net spin.
+\end{enumerate}
+
+\section{Common misconceptions}
+
+\begin{itemize}
+ \item \textbf{``Zero magnetization means paramagnetic.''}  False.  A
+       compensated AFM has $\bm M=0$ but $\bm L\neq0$ and possesses long-range
+       order.
+ \item \textbf{``Antiferromagnetic means collinear.''}  False.  AFM describes
+       the order; triangular and spiral AFMs are noncollinear.
+ \item \textbf{``Noncollinear means SOC is present.''}  False.  Frustrated
+       isotropic exchange can generate noncollinearity without SOC.  SOC often
+       selects its orientation or chirality.
+ \item \textbf{``SOC always splits a band.''}  False.  Inversion and
+       time-reversal symmetries together enforce double degeneracy at each
+       $\bm k$.
+ \item \textbf{``A spin texture implies net magnetization.''}  False.
+       Opposite momenta, degenerate partners, or sublattices can cancel exactly.
+ \item \textbf{``Spin up is an absolute label.''}  False.  It is defined
+       relative to a chosen axis, and SOC may prevent any one axis from being
+       conserved globally.
+\end{itemize}
+
+\begin{boundarybox}
+The effective $2\times2$ Hamiltonian in \cref{eq:effective-spin-hamiltonian}
+is exact only for an isolated two-level subspace.  Real materials can have
+several orbitals, entangled spin and orbital character, degenerate bands, and
+strong electronic correlations.  In such cases the expectation value of spin
+can have magnitude smaller than $\hbar/2$, and a unique spin texture may depend
+on how a degenerate subspace is resolved.  PM phases with strong fluctuations
+also require statistical or many-body descriptions beyond a static exchange
+field.
+\end{boundarybox}
+
+\section{Chapter summary}
+
+PM, FM, and AFM classify magnetic order.  Collinear and noncollinear classify
+the geometry of ordered moments.  A collinear FM and a collinear AFM can both
+admit a common spin axis, whereas a spiral or $120^\circ$ AFM cannot.  SOC ties
+spin to orbital motion, momentum, and the lattice; it produces anisotropy,
+spin mixing, chiral interactions, and symmetry-dependent band spin textures.
+The unifying two-band Hamiltonian
+$H=\varepsilon_0I+\bm b\cdot\bm\sigma$ shows that the spin texture follows the
+direction of the combined exchange, SOC, and Zeeman effective field.  In a PM,
+time-reversal-related momenta cancel in equilibrium.  In a FM, exchange breaks
+time reversal and biases the texture toward the magnetization.  In an AFM,
+large opposite local spin polarizations can coexist with zero net
+magnetization, and combined crystal--magnetic symmetries determine whether the
+bands remain degenerate.
