@@ -22,6 +22,9 @@ crystal_materials
 equilibrium_semiconductors
     Fixed figure recipes for intrinsic populations, dopants, compensation, and
     temperature-dependent charge neutrality.
+scattering_transport
+    Harmonic-chain phonons, Bose detailed balance, Boltzmann mobility moments,
+    and Hall scattering factors.
 transport_extensions
     Reduced mobility, Hall, recombination, barrier, space-charge, and
     high-field transport relations with fixed publication-figure recipes.

@@ -67,8 +67,8 @@ the complete clean-checkout verification:
 ```
 
 On its first run the script installs the frozen Python environment and a local
-TeX Live tree under `.texlive/`.  It then executes all 46 notebooks without
-rewriting the tracked notebook files, checks that the 62 tracked figure PDFs
+TeX Live tree under `.texlive/`.  It then executes all 47 notebooks without
+rewriting the tracked notebook files, checks that the 63 tracked figure PDFs
 are byte-identical, runs the physical-invariant test suite, and performs two
 independent warning-free, timestamp-stable `latexmk` builds.  A canonical build
 must also match `canonical-main.sha256`.  The manuscript output is `main.pdf`.
@@ -155,9 +155,10 @@ published release tag; issue a new patch version for corrections.
 11. **Effective Mass and the Semiconductor Carrier Model** — semiclassical
     band dynamics, effective-mass tensors, multivalley transport, electron and
     hole drift--diffusion currents, and carrier continuity.
-12. **Mobility, Resistivity, and the Hall Effect** — lattice and impurity
-    scattering, Matthiessen's rule, conductivity, resistivity, Hall carrier
-    sign, Hall density, and Hall mobility.
+12. **Mobility, Resistivity, and the Hall Effect** — harmonic phonons, Bose
+    detailed balance, the linearized Boltzmann equation, energy-dependent
+    relaxation times, lattice and impurity scattering, Matthiessen's rule,
+    conductivity, resistivity, Hall carrier sign, and Hall scattering factors.
 13. **Generation, Recombination, and Carrier Continuity** — excess-carrier
     lifetime, direct and trap-assisted recombination, quasi-Fermi levels,
     diffusion length, surface recombination, and Haynes--Shockley transport.
