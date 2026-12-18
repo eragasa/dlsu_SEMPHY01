@@ -561,6 +561,87 @@ The fundamental independent-particle gap is
 The extrema can occur at the same or different wave vectors, producing direct
 or indirect gaps.
 
+\section{From a one-dimensional basis to real semiconductor crystals}
+
+A three-dimensional crystal is specified by a Bravais lattice and a basis.  If
+$\bm a_1,\bm a_2,\bm a_3$ are primitive translation vectors, every lattice
+translation is
+\begin{equation}
+  \bm R=n_1\bm a_1+n_2\bm a_2+n_3\bm a_3,
+  \qquad n_i\in\mathbb Z.
+  \label{eq:bravais-lattice-translation}
+\end{equation}
+Atoms with basis coordinates $\bm\tau_\alpha$ occupy positions
+\begin{equation}
+  \bm r_{\bm R\alpha}=\bm R+\bm\tau_\alpha.
+  \label{eq:lattice-plus-basis-position}
+\end{equation}
+This distinction is essential: translation symmetry belongs to the Bravais
+lattice, while the basis determines which atoms and orbitals are repeated.
+
+Diamond-structure silicon and germanium use a face-centered-cubic Bravais
+lattice with the two-site basis
+\begin{equation}
+  \bm\tau_A=\bm 0,
+  \qquad
+  \bm\tau_B=\frac{a}{4}(1,1,1),
+  \label{eq:diamond-two-site-basis}
+\end{equation}
+where $a$ is the conventional cubic lattice constant.  Zinc-blende compounds
+such as GaAs use the same geometry but place different atomic species on the
+$A$ and $B$ sublattices.  The four nearest-neighbor vectors from an $A$ site
+are
+\begin{equation}
+  \bm d_j=\frac{a}{4}
+  \left\{
+  (1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)
+  \right\}.
+  \label{eq:tetrahedral-neighbor-vectors}
+\end{equation}
+Consequently,
+\begin{equation}
+  |\bm d_j|=\frac{\sqrt{3}}{4}a,
+  \qquad
+  \frac{\bm d_i\cdot\bm d_j}{|\bm d_i||\bm d_j|}=-\frac{1}{3}
+  \quad(i\ne j),
+  \label{eq:tetrahedral-distance-angle}
+\end{equation}
+which gives the tetrahedral bond angle
+$\cos^{-1}(-1/3)=109.47^\circ$.  The four directed bonds motivate an
+$sp^3$-like localized basis, although quantitative semiconductor bands require
+more orbitals, spin--orbit coupling, and fitted or first-principles matrix
+elements \cite{kittel2005,yu2010,szeLee2012}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]
+    {figures/foundation-tetrahedral-crystals.pdf}
+  \caption{Calculated nearest-neighbor geometry from
+  \cref{eq:tetrahedral-neighbor-vectors}.  Diamond Si uses
+  $a=0.5431\,\mathrm{nm}$ and gives
+  $d=\sqrt{3}a/4=0.2352\,\mathrm{nm}$; zinc-blende GaAs uses
+  $a=0.56533\,\mathrm{nm}$ and gives $d=0.2448\,\mathrm{nm}$.  All four bond
+  lengths agree to numerical precision, the neighbor vectors sum to zero, and
+  every distinct pair has cosine $-1/3$.  The geometry and room-temperature
+  lattice parameters follow standard semiconductor tabulations
+  \cite{yu2010,szeLee2012,vurgaftman2001}.\figurenotebookmark}
+  \label{fig:foundation-tetrahedral-crystals}
+\end{figure}
+\figurenotebooktext{figures/02_homo-lumo-tight-binding/fig_02_05.ipynb}
+
+The reciprocal primitive vectors are defined by
+\begin{equation}
+  \bm a_i\cdot\bm b_j=2\pi\delta_{ij}.
+  \label{eq:direct-reciprocal-duality}
+\end{equation}
+A Bloch Hamiltonian therefore depends on both the orbital basis and the
+crystal geometry through phase factors
+$\exp(i\bm k\cdot\bm R)$.  Diamond and zinc blende can share the same lattice
+geometry while having different on-site energies and hopping matrices; their
+band structures need not be the same.  Wurtzite compounds retain tetrahedral
+nearest-neighbor coordination but use a hexagonal translation lattice, so
+crystal symmetry changes the allowed degeneracies and anisotropies.
+
 \section{Model content}
 
 Tight binding preserves the localized-orbital basis, on-site energies, selected
@@ -590,5 +671,8 @@ $E(k)=\epsilon-2t\cos(ka)$.  Several orbitals per cell produce several bands.
 A two-orbital cell shows explicitly how molecular bonding--antibonding splitting
 becomes a valence--conduction band separation.  HOMO and LUMO label the occupied
 boundary of a finite spectrum; valence- and conduction-band edges provide the
-bulk counterpart.  The next chapter uses the spectral representation of these
-Bloch bands to derive their density of states.
+bulk counterpart.  A Bravais lattice plus an atomic basis turns this abstract
+construction into diamond, zinc-blende, or wurtzite semiconductor crystals;
+tetrahedral geometry fixes the nearest-neighbor bond length and angle.  The
+next chapter uses the spectral representation of these Bloch bands to derive
+their density of states and connect it to measured material parameters.

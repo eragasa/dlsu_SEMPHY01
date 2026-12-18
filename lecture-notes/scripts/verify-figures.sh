@@ -151,4 +151,5 @@ fi
 
 PYTHONPATH=figures/src uv run --frozen pytest -q figures/tests
 
-echo "Figure verification passed: ${#notebooks[@]} notebooks, 60 tracked PDFs, and tests."
+figure_count=$(git -C "$REPO_ROOT" ls-files 'lecture-notes/figures/*.pdf' | wc -l | tr -d ' ')
+echo "Figure verification passed: ${#notebooks[@]} notebooks, ${figure_count} tracked PDFs, and tests."

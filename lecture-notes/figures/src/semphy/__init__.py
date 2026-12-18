@@ -16,9 +16,15 @@ density_of_states
     states, effective masses, broadening, and normalization.
 density_of_states_figures
     Fixed figure recipes that turn the DOS relations into Chapter 3 graphics.
+crystal_materials
+    Tetrahedral crystal geometry, reciprocal bases, and local effective-mass
+    models for real semiconductor band extrema.
 equilibrium_semiconductors
     Fixed figure recipes for intrinsic populations, dopants, compensation, and
     temperature-dependent charge neutrality.
+scattering_transport
+    Harmonic-chain phonons, Bose detailed balance, Boltzmann mobility moments,
+    and Hall scattering factors.
 transport_extensions
     Reduced mobility, Hall, recombination, barrier, space-charge, and
     high-field transport relations with fixed publication-figure recipes.
